@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+  // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBWs3t6Lsd_pTicHv0AwTe4SirE2vi8jKM",
+  authDomain: "cr-daily.firebaseapp.com",
+  projectId: "cr-daily",
+  storageBucket: "cr-daily.firebasestorage.app",
+  messagingSenderId: "679416647967",
+  appId: "1:679416647967:web:4e34dc119522f0fd2c202a",
+  measurementId: "G-E83M26WSDT"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
