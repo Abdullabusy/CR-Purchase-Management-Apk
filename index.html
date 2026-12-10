@@ -1490,6 +1490,11 @@
           firebase.initializeApp(FIREBASE_CONFIG);
         }
         firestoreDb = firebase.firestore();
+        // Enable offline IndexedDB persistence for Firebase compat SDK
+firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+  console.warn("Firestore offline persistence:", err.code);
+});
+
         const docRef = firestoreDb.collection("cr_coffee_residence").doc("shared_state");
 
         // Ensure initial document is seeded immediately on first connection if missing
