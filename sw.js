@@ -20,22 +20,28 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Activate: clean old caches
+// Activate: clean old caches first, then claim clients
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch: Network-first for HTML, Cache-first for static assets, Network-only for Supabase API
+// Fetch: Network-first for HTML, Cache-first for static assets, bypass Supabase/non-GET
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Never intercept Supabase REST/Realtime calls or non-GET requests
-  if (url.hostname.includes('supabase.co') || event.request.method !== 'GET') {
+  if (
+    event.request.method !== 'GET' ||
+    !url.protocol.startsWith('http') ||
+    url.hostname.includes('supabase.co')
+  ) {
     return;
   }
 
@@ -44,26 +50,32 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() =>
+          caches.match('./index.html').then((cached) => cached || Response.error())
+        )
     );
     return;
   }
 
-  // Scripts, styles, fonts, icons: Cache-first, then network & save to cache
+  // Static assets: Cache-first, then network & save valid responses to cache
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response && response.status === 200) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      });
+      return fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => Response.error());
     })
   );
 });
