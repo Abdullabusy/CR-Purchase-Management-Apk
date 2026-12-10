@@ -3064,6 +3064,51 @@ firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
       renderPurchaseWorkspace();
       showToast(`Submitted & locked "${line.name}" (${formatMoney(netPrice)})`);
     }
+    function confirmDeletePendingSupplyLine(orderId, lineId) {
+      const role = state.currentUser?.role;
+      if (role !== 'Supply Buyer' && role !== 'Admin' && role !== 'Super Admin') {
+        showToast('Not authorized to remove this item.', 'error');
+        return;
+      }
+      const order = state.orders.find(o => o.id === orderId);
+      const line = order?.items.find(l => l.lineId === lineId);
+      if (!line) return;
+
+      openModal(
+        'Remove Pending Item',
+        `
+          <p>Are you sure you want to remove <strong>"${line.name}"</strong> (${line.reqQty} ${line.reqUnit}) from the pending list?</p>
+          <p class="text-[11px] text-slate-400">This cannot be undone.</p>
+        `,
+        `
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="deletePendingSupplyLine('${orderId}', '${lineId}')" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Remove</button>
+        `
+      );
+    }
+
+    function deletePendingSupplyLine(orderId, lineId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) { closeModal(); return; }
+      const idx = order.items.findIndex(l => l.lineId === lineId);
+      if (idx === -1) { closeModal(); return; }
+      if (order.items[idx].status === 'submitted') { closeModal(); return; }
+
+      const removedName = order.items[idx].name;
+      order.items.splice(idx, 1);
+
+      // If the order has no items left at all, drop the empty order too.
+      if (order.items.length === 0) {
+        const orderIdx = state.orders.findIndex(o => o.id === orderId);
+        if (orderIdx !== -1) state.orders.splice(orderIdx, 1);
+      }
+
+      delete state.supplyEdits[lineId];
+      saveState();
+      closeModal();
+      renderPurchaseWorkspace();
+      showToast(`Removed "${removedName}" from pending list`);
+    }
 
     function openInvoiceModal(orderId, lineId) {
       const order = state.orders.find(o => o.id === orderId);
