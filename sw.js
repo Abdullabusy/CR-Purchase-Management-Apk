@@ -1,17 +1,23 @@
 // Bump this on every deploy so old clients pick up the new app shell.
-const CACHE_NAME = 'cr-purchase-offline-v2';
+const CACHE_NAME = 'cr-purchase-offline-v1-1-2';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json'
 ];
 
-// Install: pre-cache core files
+// Install: pre-cache core files and wait for user to tap "Update Now"
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
   );
-  self.skipWaiting();
+});
+
+// Activate when the app sends SKIP_WAITING (from the "Update Now" button)
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 // Activate: clean old caches
