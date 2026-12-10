@@ -356,7 +356,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.2.3</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.2.4</span>
         </div>
       </div>
     </aside>
@@ -626,11 +626,14 @@
           </div>
 
           <!-- Pending / Not Bought Items -->
-          <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 bg-amber-500/10 border-b border-amber-500/20">
+         <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2">
               <h3 class="font-bold text-xs sm:text-sm text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                 <span>Pending / Not Bought Items</span>
               </h3>
+              <button type="button" onclick="forceClearAllPendingForDate()" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold">
+                Clear All Pending
+              </button>
             </div>
             <div id="supply-pending-list" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
           </div>
@@ -1068,7 +1071,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.2.3';
+    const APP_VERSION = 'v-1.2.4';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
 
     const DEFAULT_OUTLETS = [
@@ -1615,12 +1618,13 @@ firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
         }
       }
 
-      firestoreDb.collection("cr_coffee_residence").doc("shared_state").set({
+      return firestoreDb.collection("cr_coffee_residence").doc("shared_state").set({
         payload,
         appVersion: APP_VERSION,
         updatedAt: new Date().toISOString()
       }, { merge: true }).catch((err) => {
-        console.warn("Firestore push failed:", err);
+        console.error("Firestore push failed:", err);
+        showToast("Cloud sync failed: " + (err.message || "check connection/rules"), "error");
       });
     }
 
@@ -3087,28 +3091,39 @@ firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
       );
     }
 
-    function deletePendingSupplyLine(orderId, lineId) {
-      const order = state.orders.find(o => o.id === orderId);
-      if (!order) { closeModal(); return; }
-      const idx = order.items.findIndex(l => l.lineId === lineId);
-      if (idx === -1) { closeModal(); return; }
-      if (order.items[idx].status === 'submitted') { closeModal(); return; }
+   function deletePendingSupplyLine(orderId, lineId) {
+  const order = state.orders.find(o => o.id === orderId);
+  if (!order) {
+    closeModal();
+    showToast("Order not found in current state.", "error");
+    return;
+  }
+  const idx = order.items.findIndex(l => l.lineId === lineId);
+  if (idx === -1) {
+    closeModal();
+    showToast("Item already removed or not found.", "error");
+    return;
+  }
+  if (order.items[idx].status === 'submitted') {
+    closeModal();
+    showToast("Submitted items are locked and cannot be removed here.", "error");
+    return;
+  }
 
-      const removedName = order.items[idx].name;
-      order.items.splice(idx, 1);
+  const removedName = order.items[idx].name;
+  order.items.splice(idx, 1);
 
-      // If the order has no items left at all, drop the empty order too.
-      if (order.items.length === 0) {
-        const orderIdx = state.orders.findIndex(o => o.id === orderId);
-        if (orderIdx !== -1) state.orders.splice(orderIdx, 1);
-      }
+  if (order.items.length === 0) {
+    const orderIdx = state.orders.findIndex(o => o.id === orderId);
+    if (orderIdx !== -1) state.orders.splice(orderIdx, 1);
+  }
 
-      delete state.supplyEdits[lineId];
-      saveState();
-      closeModal();
-      renderPurchaseWorkspace();
-      showToast(`Removed "${removedName}" from pending list`);
-    }
+  delete state.supplyEdits[lineId];
+  saveState();
+  closeModal();
+  renderPurchaseWorkspace();
+  showToast(`Removed "${removedName}" and synced`);
+}
 
     function openInvoiceModal(orderId, lineId) {
       const order = state.orders.find(o => o.id === orderId);
