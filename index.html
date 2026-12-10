@@ -344,6 +344,10 @@
           <button type="button" onclick="navigateTo('help')" data-nav="help" class="drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap transition">
             <svg class="w-4 h-4 text-teal-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span data-i18n="navHelp">Help &amp; Guide</span>
+          </button>
+        </nav>
+      </div>
+      
       <!-- Compact Bottom Logout & Version Section -->
       <div class="p-3 pt-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 rounded-br-3xl space-y-2">
         <button type="button" onclick="logoutUser()" class="w-full py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
@@ -1521,7 +1525,7 @@ firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
             const localCurrentUser = state.currentUser;
             const localOutletId = localCurrentUser && !isPrivilegedAdmin() && localCurrentUser.outletId
               ? localCurrentUser.outletId
-              : state.activeOutletId);
+              : state.activeOutletId;
 
             state = {
               ...state,
