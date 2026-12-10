@@ -352,7 +352,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.1.2</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.1.3</span>
         </div>
       </div>
     </aside>
@@ -1064,7 +1064,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.1.2';
+    const APP_VERSION = 'v-1.1.3';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
 
     const DEFAULT_OUTLETS = [
@@ -1521,7 +1521,7 @@ firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
             const localCurrentUser = state.currentUser;
             const localOutletId = localCurrentUser && !isPrivilegedAdmin() && localCurrentUser.outletId
               ? localCurrentUser.outletId
-              : (remoteState.activeOutletId || state.activeOutletId);
+              : state.activeOutletId);
 
             state = {
               ...state,
@@ -1599,7 +1599,6 @@ firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
             if (it.invoiceData) it.invoiceData = '';
           });
           payload = JSON.stringify({
-            activeOutletId: state.activeOutletId,
             adminDeptScope: state.adminDeptScope,
             currency: state.currency,
             outlets: state.outlets,
@@ -1630,7 +1629,6 @@ firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           currentUser: state.currentUser,
-          activeOutletId: state.activeOutletId,
           adminDeptScope: state.adminDeptScope,
           theme: state.theme,
           lang: state.lang,
@@ -2126,7 +2124,15 @@ firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
     function switchOutlet(outletId) {
       if (!isPrivilegedAdmin()) return;
       state.activeOutletId = outletId;
-      saveState();
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ...existing,
+          activeOutletId: state.activeOutletId
+        }));
+      } catch (e) {
+        console.warn('Local outlet save warning:', e);
+      }
       populateOutletDropdowns();
       renderCurrentView();
       showToast(`Switched to ${getActiveOutlet().name}`);
