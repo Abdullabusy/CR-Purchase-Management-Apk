@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.abdullabusy.twa",
-        "sha256_cert_fingerprints": ["4A:E6:2D:EB:49:FC:F7:58:5E:B1:77:5C:53:7D:82:1A:C8:CF:60:70:F4:BD:56:A7:97:BB:4C:A5:E2:E1:FF:9A"]
-      }
-    }]
