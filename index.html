@@ -9,7 +9,6 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <title>CR Coffee Residence — Kitchen &amp; Bar Purchase Management System</title>
 
-  <!-- Static manifest.json (must be a real, fetchable file for install prompts and PWA-to-APK tools like PWABuilder/Bubblewrap) -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 140'%3E%3Crect x='2' y='2' width='216' height='136' rx='26' fill='%230B192C' stroke='%23CBD5E1' stroke-width='4'/%3E%3Cpath d='M104 34H68C45.9 34 28 51.9 28 74C28 96.1 45.9 114 68 114H92V94H68C57 94 48 85 48 74C48 63 57 54 68 54H138C149 54 158 63 158 74C158 84.3 150.2 92.8 140.2 93.9L154.5 114H180L162.8 90.4C172.1 84.8 178 74.6 178 63C178 47 165 34 149 34H104Z' fill='%23FFFFFF'/%3E%3Cpath d='M104 74H138V92H124V114H104V74Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
 
@@ -268,14 +267,12 @@
           </div>
         </div>
 
-        <!-- Right: Collapsible Compact Search Icon + Admin-Only Approval Bell -->
+        <!-- Right: Collapsible Compact Search Icon + Approval Bell -->
         <div id="header-search-wrapper" class="flex items-center gap-2 shrink-0">
-          <!-- Compact Search Toggle Button -->
           <button type="button" id="search-toggle-btn" onclick="expandHeaderSearch()" aria-label="Search Products" class="p-2.5 rounded-xl bg-white/10 dark:bg-slate-700/80 dark:border dark:border-slate-500 hover:bg-white/20 active:scale-95 text-white transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </button>
 
-          <!-- Expanded Search Bar Overlay (Auto-closes when clicking anywhere outside) -->
           <div id="header-search-expanded" class="hidden items-center gap-1.5 bg-slate-900 dark:bg-slate-800 border border-sky-400 rounded-xl px-2.5 py-1.5 w-[64vw] sm:w-72 transition-all shadow-lg">
             <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="global-product-search" oninput="handleGlobalSearch(this.value)" placeholder="Search all categories..." class="w-full bg-transparent text-xs text-white placeholder-slate-400 outline-none" />
@@ -284,7 +281,7 @@
             </button>
           </div>
 
-          <!-- Admin-Only Approval Notification Bell -->
+          <!-- Approval Notification Bell -->
           <button type="button" id="admin-notif-btn" onclick="navigateTo('admin')" title="Pending Staff Approvals" class="hidden relative p-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span id="admin-notif-badge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
@@ -294,12 +291,12 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- COMPACT ADAPTIVE HAMBURGER DRAWER (Fits content, extends on growth)   -->
+    <!-- COMPACT ADAPTIVE HAMBURGER DRAWER                                     -->
     <!-- ===================================================================== -->
     <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm"></div>
     <aside id="left-drawer" class="fixed top-0 left-0 z-50 w-fit min-w-[220px] max-w-[82vw] h-auto max-h-[100dvh] rounded-br-3xl bg-white dark:bg-[#0B192C] border-r border-b border-slate-200 dark:border-slate-700 shadow-2xl transform -translate-x-full drawer-enter flex flex-col overflow-y-auto safe-top">
       <div class="p-3">
-        <!-- Compact Drawer Profile Header (Clickable to open Profile Modal) -->
+        <!-- Compact Drawer Profile Header -->
         <div class="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-slate-200 dark:border-slate-800">
           <button type="button" onclick="openProfileModal()" class="flex items-center gap-2 min-w-0 text-left hover:opacity-90">
             <div id="drawer-user-avatar" class="w-8 h-8 rounded-xl bg-[#0B192C] dark:bg-slate-300 text-white dark:text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">U</div>
@@ -317,7 +314,7 @@
           </button>
         </div>
 
-        <!-- Compact Auto-Extending Navigation Links -->
+        <!-- Navigation Links -->
         <nav id="drawer-nav-list" class="space-y-1">
           <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap transition">
             <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -334,7 +331,7 @@
             <span data-i18n="navSettings">Settings</span>
           </button>
 
-          <!-- Admin Pannel (Visible ONLY to Super Admin & Admin) -->
+          <!-- Admin Pannel (Visible to Super Admin, Admin, or users with User Approval permission) -->
           <button type="button" id="drawer-admin-btn" onclick="navigateTo('admin')" data-nav="admin" class="drawer-nav-btn hidden w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap transition">
             <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
             <span id="drawer-admin-label" class="truncate">Admin Pannel</span>
@@ -356,7 +353,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.3.4</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.4.0</span>
         </div>
       </div>
     </aside>
@@ -419,7 +416,7 @@
           </div>
         </div>
 
-        <!-- 5 KPI Cards (Includes Clickable Order Detail Slot) -->
+        <!-- 5 KPI Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between mb-1.5">
@@ -457,7 +454,6 @@
             <div id="kpi-top-cat-val" class="text-[11px] text-slate-400 mt-0.5">MVR 0.00</div>
           </div>
 
-          <!-- Clickable Order Detail & Bills Slot -->
           <button type="button" onclick="navigateTo('order-detail')" class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-gradient-to-br from-[#0B192C] to-[#162C4B] dark:from-slate-800 dark:to-slate-900 text-white border border-sky-500/40 dark:border-slate-600 shadow-md hover:shadow-lg active:scale-[0.98] transition text-left flex flex-col justify-between group">
             <div class="flex items-center justify-between w-full mb-1.5">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">Order Detail</span>
@@ -517,7 +513,6 @@
       <!-- SECTION B: KITCHEN & BAR PURCHASE & SUPPLY WORKSPACE              -->
       <!-- ================================================================= -->
       <section id="view-purchase" class="hidden space-y-4">
-        <!-- Top Workspace Action Bar: Purchase Requisition + Supply Buyer Market + Clear + Submit -->
         <div class="bg-white dark:bg-[#0F172A] p-3.5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="switchPurchaseSubTab('catalog')" id="subtab-catalog" class="px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow flex items-center justify-center gap-1.5">
@@ -531,7 +526,6 @@
               <span id="pending-supply-pill" class="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold">0</span>
             </button>
 
-            <!-- Top-Side Clear & Submit Requisition Controls -->
             <div id="top-requisition-actions" class="flex items-center gap-1.5 ml-auto sm:ml-1">
               <button type="button" onclick="resetDraftQuantities()" class="px-3 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-700 dark:border dark:border-slate-500 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold" data-i18n="btnClear">Clear</button>
               <button type="button" onclick="submitPurchaserOrder()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow flex items-center gap-1.5">
@@ -542,7 +536,6 @@
             </div>
           </div>
 
-          <!-- Direct Social Share Buttons (Shares Exact Submitted Order Only) -->
           <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
             <button type="button" onclick="shareExactOrderWhatsApp()" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
@@ -565,7 +558,6 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Categories</span>
-                <!-- Admin / Super Admin Department Switcher -->
                 <div id="catalog-dept-switcher" class="hidden items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
                   <button type="button" onclick="setAdminDeptScope('All')" data-dscope="All" class="dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold">All</button>
                   <button type="button" onclick="setAdminDeptScope('Kitchen')" data-dscope="Kitchen" class="dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">Kitchen</button>
@@ -580,11 +572,10 @@
             <div id="category-pills-container" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
           </div>
 
-          <!-- Clean Mobile Product Cards -->
           <div id="catalog-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- SUB-VIEW B2: SUPPLY BUYER MARKET FULFILLMENT & LIVE NET PRICE TALLY -->
+        <!-- SUB-VIEW B2: SUPPLY BUYER MARKET FULFILLMENT -->
         <div id="purchase-supply-panel" class="hidden space-y-4">
           <div class="bg-white dark:bg-[#0F172A] p-3.5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5">
@@ -603,29 +594,11 @@
             </div>
           </div>
 
-          <!-- Live Auto-Calculated Supply Market Net Price Tally Banner -->
-          <div class="grid grid-cols-3 gap-2.5 bg-[#0B192C] dark:bg-slate-900 text-white p-3.5 rounded-3xl border border-slate-700 shadow-sm">
-            <div>
-              <div class="text-[10px] uppercase font-bold text-amber-300">Pending Net Tally</div>
-              <div id="tally-pending-net" class="text-sm sm:text-base font-extrabold mt-0.5">MVR 0.00</div>
-            </div>
-            <div>
-              <div class="text-[10px] uppercase font-bold text-emerald-300">Bought Net Tally</div>
-              <div id="tally-bought-net" class="text-sm sm:text-base font-extrabold mt-0.5">MVR 0.00</div>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] uppercase font-bold text-sky-300">Combined Market Tally</div>
-              <div id="tally-combined-net" class="text-sm sm:text-base font-extrabold text-sky-300 mt-0.5">MVR 0.00</div>
-            </div>
-          </div>
-
-          <!-- Submitted Orders History Bar (Allows sharing any exact submitted order batch) -->
           <div id="submitted-orders-bar" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 space-y-2">
             <div class="text-[11px] font-bold uppercase text-slate-400">Submitted Orders on Selected Date (Tap to Share Exact List)</div>
             <div id="submitted-orders-chips" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <!-- Pending / Not Bought Items -->
           <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="px-4 py-3 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2">
               <h3 class="font-bold text-xs sm:text-sm text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
@@ -638,7 +611,6 @@
             <div id="supply-pending-list" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
           </div>
 
-          <!-- Bought & Submitted Items (Locked) -->
           <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="px-4 py-3 bg-emerald-500/10 border-b border-emerald-500/20">
               <h3 class="font-bold text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
@@ -646,6 +618,15 @@
               </h3>
             </div>
             <div id="supply-completed-list" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-red-200 dark:border-red-900/50 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-red-500/10 border-b border-red-500/20">
+              <h3 class="font-bold text-xs sm:text-sm text-red-700 dark:text-red-400 flex items-center gap-1.5">
+                <span>Cancelled / Removed Pending Items</span>
+              </h3>
+            </div>
+            <div id="supply-cancelled-list" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
           </div>
         </div>
       </section>
@@ -659,7 +640,6 @@
           <p class="text-xs text-slate-500">Tap any setting option below to expand and configure</p>
         </div>
 
-        <!-- Dropdown 1: Currency Configuration -->
         <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button type="button" onclick="toggleSettingAccordion('acc-currency')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
             <div class="flex items-center gap-3">
@@ -686,7 +666,6 @@
           </div>
         </div>
 
-        <!-- Dropdown 2: Appearance & Theme Mode -->
         <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button type="button" onclick="toggleSettingAccordion('acc-theme')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
             <div class="flex items-center gap-3">
@@ -706,7 +685,6 @@
           </div>
         </div>
 
-        <!-- Dropdown 3: Language Selection (Resets to English on Logout) -->
         <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button type="button" onclick="toggleSettingAccordion('acc-language')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
             <div class="flex items-center gap-3">
@@ -733,7 +711,7 @@
           </div>
         </div>
 
-        <!-- Dropdown 4: Standalone Products Photo, Name & Catalogue Manager (Super Admin & Admin ONLY) -->
+        <!-- Products Photo, Name & Catalogue Manager -->
         <div id="settings-catalog-group" class="hidden rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button type="button" onclick="navigateTo('catalog-manager')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
             <div class="flex items-center gap-3">
@@ -749,7 +727,7 @@
           </button>
         </div>
 
-        <!-- Dropdown 5: Outlet Management (Super Admin & Admin ONLY) -->
+        <!-- Outlet Management -->
         <div id="settings-outlet-group" class="hidden rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button type="button" onclick="toggleSettingAccordion('acc-outlet')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
             <div class="flex items-center gap-3">
@@ -775,7 +753,7 @@
           </div>
         </div>
 
-        <!-- Dropdown 6: Backup & Reset Data (Super Admin & Admin ONLY) -->
+        <!-- Backup & Reset Data -->
         <div id="settings-backup-group" class="hidden rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button type="button" onclick="toggleSettingAccordion('acc-backup')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
             <div class="flex items-center gap-3">
@@ -799,7 +777,7 @@
           </div>
         </div>
 
-        <!-- Dropdown 7: Firestore Database for Cloud Data Sync (Super Admin & Admin ONLY) -->
+        <!-- Firestore Cloud Sync -->
         <div id="settings-firestore-group" class="hidden rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <button type="button" onclick="toggleSettingAccordion('acc-firestore')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
             <div class="flex items-center gap-3">
@@ -835,11 +813,6 @@
               <p class="text-xs text-slate-500">Edit product names, upload or remove photos, add new items or categories, and save changes</p>
             </div>
           </div>
-
-          <button type="button" onclick="saveCatalogManagerChanges()" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold shadow-lg flex items-center gap-2 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-            <span>Save Change</span>
-          </button>
         </div>
 
         <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
@@ -858,7 +831,6 @@
             </div>
           </div>
 
-          <!-- Add New Catalog Item Form with Department + Category "+" Creator -->
           <form onsubmit="handleAddCatalogItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
             <input type="text" id="new-item-name" required placeholder="New Item Name" class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none" />
 
@@ -902,10 +874,15 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span id="admin-catalog-total" class="text-xs font-bold text-slate-400">0 items</span>
-              <button type="button" onclick="saveCatalogManagerChanges()" class="px-3.5 py-2 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-extrabold shadow">Save Change</button>
             </div>
           </div>
           <div id="admin-photo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+            <button type="button" onclick="saveCatalogManagerChanges()" class="px-5 py-2.5 rounded-2xl bg-black hover:bg-neutral-900 text-white border border-slate-700 text-xs sm:text-sm font-extrabold shadow-lg flex items-center gap-2 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>Save Change</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -933,7 +910,6 @@
             </div>
           </div>
 
-          <!-- Date Selectable Filter + Product Search Bar -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div class="sm:col-span-5 flex items-center gap-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-3 py-2">
               <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -955,7 +931,6 @@
           </div>
         </div>
 
-        <!-- Professional List-Wise Brought Submitted Items & Bills Table/Cards -->
         <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <div class="px-4 py-3 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div>
@@ -983,28 +958,77 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- SECTION D: ADMIN PANNEL (STAFF DIRECTORY & APPROVALS ONLY)        -->
+      <!-- SECTION D: SUPER ADMIN & ADMIN PANEL (USER PERMISSIONS + STAFF)   -->
       <!-- ================================================================= -->
       <section id="view-admin" class="hidden space-y-5">
         <div class="bg-white dark:bg-[#0F172A] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <div>
             <span id="admin-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-300">Admin Pannel</span>
-            <h2 class="text-lg sm:text-xl font-extrabold mt-1">Admin Pannel</h2>
-            <p class="text-xs text-slate-500">Manage staff credentials, outlet assignments, roles &amp; new registration approvals</p>
+            <h2 class="text-lg sm:text-xl font-extrabold mt-1">Super Admin &amp; Staff Access Control</h2>
+            <p class="text-xs text-slate-500">Assign granular permissions by user name, approve registrations, and manage staff credentials</p>
           </div>
+        </div>
+
+        <!-- SUPER ADMIN USER-BASED PERMISSIONS PANEL -->
+        <div id="super-admin-permissions-card" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <!-- Header -->
+          <div class="p-4 sm:p-5 bg-gradient-to-r from-[#0B192C] to-[#162C4B] text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-400/20 text-sky-300 border border-sky-400/30">Super Admin Access Matrix</span>
+                <span class="text-[11px] text-slate-300">User-Level Control</span>
+              </div>
+              <h3 class="font-extrabold text-base sm:text-lg mt-1">User Permissions Manager</h3>
+              <p class="text-xs text-slate-300">Select or search any user by <strong>User Name</strong> to grant or revoke live system capabilities</p>
+            </div>
+            <button type="button" onclick="saveSelectedUserPermissions()" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg flex items-center gap-1.5 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Save User Permissions</span>
+            </button>
+          </div>
+
+          <!-- User Selector & Quick Search Bar -->
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-5">
+                <label for="perm-user-search" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Search by User Name</label>
+                <div class="relative">
+                  <svg class="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="perm-user-search" oninput="filterPermissionUserDropdown(this.value)" placeholder="Type user name..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+
+              <div class="sm:col-span-4">
+                <label for="perm-user-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Select User Account</label>
+                <select id="perm-user-select" onchange="selectPermissionUser(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold outline-none focus:ring-2 focus:ring-sky-500"></select>
+              </div>
+
+              <div class="sm:col-span-3 flex items-center gap-1.5">
+                <button type="button" onclick="applyUserPermissionPreset('all')" class="flex-1 py-2 px-2 rounded-xl bg-sky-600/15 hover:bg-sky-600/25 text-sky-700 dark:text-sky-300 text-[11px] font-bold transition">Grant All</button>
+                <button type="button" onclick="applyUserPermissionPreset('default')" class="flex-1 py-2 px-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition">Role Default</button>
+                <button type="button" onclick="applyUserPermissionPreset('none')" class="flex-1 py-2 px-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 text-[11px] font-bold transition">Revoke All</button>
+              </div>
+            </div>
+
+            <!-- Selected User Summary Strip -->
+            <div id="perm-selected-user-banner" class="p-3 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2"></div>
+          </div>
+
+          <!-- 6 Permission Cards Grid -->
+          <div id="user-permissions-grid" class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
         <!-- Staff Accounts, Passwords & Admin Approval Queue -->
         <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800">
-            <h3 class="font-bold text-sm sm:text-base">Staff Directory, Passwords &amp; Approvals</h3>
-            <p class="text-xs text-slate-500">View staff phone numbers, login passwords, departments, roles &amp; outlets. Only Admin can approve new registrations.</p>
+            <h3 class="font-bold text-sm sm:text-base">Staff Directory, Passwords &amp; User Approvals</h3>
+            <p class="text-xs text-slate-500">Approve new registrations, manage staff credentials, or click <strong>Permissions</strong> on any user row to configure their access.</p>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 dark:bg-slate-900/80 text-slate-500 uppercase text-[10px]">
                 <tr>
-                  <th class="px-3.5 py-3">Name</th>
+                  <th class="px-3.5 py-3">User Name</th>
                   <th class="px-3.5 py-3">Phone</th>
                   <th class="px-3.5 py-3">Password</th>
                   <th class="px-3.5 py-3">Outlet</th>
@@ -1034,7 +1058,7 @@
             <div class="w-7 h-7 rounded-xl bg-sky-500/15 text-sky-500 font-bold text-xs flex items-center justify-center">1</div>
             <h3 class="font-bold text-sm">Adding &amp; Submitting Kitchen / Bar Orders</h3>
             <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Open <strong>Kitchen Purchase &amp; Supply</strong>, enter quantities and units (<strong>gm, kg, bag, pkt, pcs, ltr, box</strong>), and tap <strong>Submit</strong> at the top bar. Kitchen and Bar orders stay strictly separated by outlet and department.
+              Open <strong>Kitchen Purchase &amp; Supply</strong>, enter quantities and units (<strong>gm, kg, bag, pkt, pcs, ltr, box</strong>), and tap <strong>Submit</strong> at the top bar. Access is governed by <strong>Purchase Kitchen</strong> and <strong>Purchase Bar</strong> permissions.
             </p>
           </div>
 
@@ -1042,7 +1066,7 @@
             <div class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-500 font-bold text-xs flex items-center justify-center">2</div>
             <h3 class="font-bold text-sm">Supply Buyer Market &amp; Net Price Tally</h3>
             <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Supply Buyers see both Kitchen and Bar items for their outlet. Enter <strong>Bought Qty</strong> and <strong>Net Price</strong> to view real-time unit rates and the live auto-calculated Market Tally banner, attach bills, and submit.
+              Users granted <strong>Supply Buying</strong> permission can enter <strong>Bought Qty</strong>, <strong>Net Price</strong>, attach supplier bills, and submit/lock purchased lines.
             </p>
           </div>
 
@@ -1056,9 +1080,9 @@
 
           <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
             <div class="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-500 font-bold text-xs flex items-center justify-center">4</div>
-            <h3 class="font-bold text-sm">Admin Catalog &amp; Photo Management</h3>
+            <h3 class="font-bold text-sm">User-Based Permission Control</h3>
             <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Super Admins and Admins can edit any product name inline, upload or remove product photos, and manage staff roles and approvals inside the <strong>Admin Control Center</strong>.
+              Super Admins can select any user by name in the <strong>Admin Pannel</strong> and grant or revoke Order Cancel, Purchase Kitchen, Purchase Bar, Supply Buying, Catalog Manager, and User Approval permissions.
             </p>
           </div>
         </div>
@@ -1071,7 +1095,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.3.4';
+    const APP_VERSION = 'v-1.4.0';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
 
@@ -1099,6 +1123,45 @@
     };
 
     const UNITS = ['gm', 'kg', 'bag', 'pkt', 'pcs', 'ltr', 'box'];
+
+    const PERMISSION_DEFINITIONS = [
+      {
+        key: 'orderCancel',
+        label: 'Order Cancel',
+        module: 'Operations',
+        description: 'Cancel pending/unbought order items and record audit cancellation logs.'
+      },
+      {
+        key: 'purchaseKitchen',
+        label: 'Purchase Kitchen',
+        module: 'Requisition',
+        description: 'Access Kitchen catalog items, draft quantities, and submit Kitchen requisitions.'
+      },
+      {
+        key: 'purchaseBar',
+        label: 'Purchase Bar',
+        module: 'Requisition',
+        description: 'Access Bar catalog items, draft quantities, and submit Bar requisitions.'
+      },
+      {
+        key: 'supplyBuying',
+        label: 'Supply Buying',
+        module: 'Procurement',
+        description: 'Enter shop names, bought quantities, net prices, attach bills & lock purchases.'
+      },
+      {
+        key: 'catalogManager',
+        label: 'Products Photo, Name & Catalog Manager',
+        module: 'Catalog',
+        description: 'Edit product names, upload/remove photos, manage categories & Excel sync.'
+      },
+      {
+        key: 'userApproval',
+        label: 'User Approval',
+        module: 'Administration',
+        description: 'Approve pending staff accounts, edit staff details, and manage user access.'
+      }
+    ];
 
     const RAW_KITCHEN_CATALOG = [
       ['Onion', 'Vegetable & Fruits', 'kg', '🧅'],
@@ -1433,10 +1496,6 @@
       ];
     }
 
-    /**
-     * Removes all pending (unbought / not submitted) items across ALL outlets and dates,
-     * cleans supplyEdits, and removes empty order containers.
-     */
     function stripAllPendingAcrossOutlets(ordersList) {
       if (!Array.isArray(ordersList)) return { cleanedOrders: [], removedCount: 0 };
       let removedCount = 0;
@@ -1457,6 +1516,51 @@
       return { cleanedOrders, removedCount };
     }
 
+    function getDefaultPermissionsForUser(user) {
+      if (!user) {
+        return {
+          orderCancel: false,
+          purchaseKitchen: false,
+          purchaseBar: false,
+          supplyBuying: false,
+          catalogManager: false,
+          userApproval: false
+        };
+      }
+      if (user.role === 'Super Admin' || user.role === 'Admin') {
+        return {
+          orderCancel: true,
+          purchaseKitchen: true,
+          purchaseBar: true,
+          supplyBuying: true,
+          catalogManager: true,
+          userApproval: true
+        };
+      }
+      if (user.role === 'Supply Buyer') {
+        return {
+          orderCancel: true,
+          purchaseKitchen: false,
+          purchaseBar: false,
+          supplyBuying: true,
+          catalogManager: false,
+          userApproval: false
+        };
+      }
+      const deptLower = String(user.department || '').trim().toLowerCase();
+      const nameLower = String(user.name || '').trim().toLowerCase();
+      const isBar = deptLower === 'bar' || nameLower.includes('bar');
+      const isAll = deptLower === 'all';
+      return {
+        orderCancel: true,
+        purchaseKitchen: isAll || !isBar,
+        purchaseBar: isAll || isBar,
+        supplyBuying: false,
+        catalogManager: false,
+        userApproval: false
+      };
+    }
+
     let state = {
       currentUser: null,
       activeOutletId: 'outlet-male',
@@ -1475,11 +1579,65 @@
       catalog: buildDefaultCatalog(),
       customCategories: [],
       orders: buildSampleOrders(),
+      cancelledOrders: [],
+      userPermissions: {},
+      selectedPermissionUserId: null,
+      permissionUserSearch: '',
       lastSubmittedOrderId: null,
       draftQtys: {},
       draftUnits: {},
       supplyEdits: {}
     };
+
+    function getUserEffectivePermissions(user) {
+      if (!user) return getDefaultPermissionsForUser(null);
+      if (user.role === 'Super Admin') {
+        return {
+          orderCancel: true,
+          purchaseKitchen: true,
+          purchaseBar: true,
+          supplyBuying: true,
+          catalogManager: true,
+          userApproval: true
+        };
+      }
+      if (!state.userPermissions || typeof state.userPermissions !== 'object') {
+        state.userPermissions = {};
+      }
+      const defaults = getDefaultPermissionsForUser(user);
+      const saved = state.userPermissions[user.id];
+      if (!saved || typeof saved !== 'object') {
+        return defaults;
+      }
+      return {
+        orderCancel: saved.orderCancel !== undefined ? Boolean(saved.orderCancel) : defaults.orderCancel,
+        purchaseKitchen: saved.purchaseKitchen !== undefined ? Boolean(saved.purchaseKitchen) : defaults.purchaseKitchen,
+        purchaseBar: saved.purchaseBar !== undefined ? Boolean(saved.purchaseBar) : defaults.purchaseBar,
+        supplyBuying: saved.supplyBuying !== undefined ? Boolean(saved.supplyBuying) : defaults.supplyBuying,
+        catalogManager: saved.catalogManager !== undefined ? Boolean(saved.catalogManager) : defaults.catalogManager,
+        userApproval: saved.userApproval !== undefined ? Boolean(saved.userApproval) : defaults.userApproval
+      };
+    }
+
+    function ensureAllUserPermissions() {
+      if (!state.userPermissions || typeof state.userPermissions !== 'object') {
+        state.userPermissions = {};
+      }
+      state.users.forEach(u => {
+        state.userPermissions[u.id] = getUserEffectivePermissions(u);
+      });
+    }
+
+    function hasPermission(permKey, targetUser = state.currentUser) {
+      if (!targetUser) return false;
+      if (targetUser.role === 'Super Admin') return true;
+      const perms = getUserEffectivePermissions(targetUser);
+      return Boolean(perms[permKey]);
+    }
+
+    function canAccessAdminPanel() {
+      return isPrivilegedAdmin() || hasPermission('userApproval');
+    }
 
     function loadState() {
       try {
@@ -1492,9 +1650,10 @@
           if (!state.catalog || !state.catalog.length) state.catalog = buildDefaultCatalog();
           if (!Array.isArray(state.customCategories)) state.customCategories = [];
           if (!Array.isArray(state.orders)) state.orders = [];
+          if (!Array.isArray(state.cancelledOrders)) state.cancelledOrders = [];
+          ensureAllUserPermissions();
         }
 
-        // One-time full purge of all pending orders across all outlets so existing stuck orders are cleared
         if (!localStorage.getItem(PENDING_PURGE_FLAG)) {
           const { cleanedOrders } = stripAllPendingAcrossOutlets(state.orders);
           state.orders = cleanedOrders;
@@ -1551,7 +1710,6 @@
             return;
           }
 
-          // Ignore local echo snapshots or snapshots arriving while a local write/delete is in flight
           if (snap.metadata && snap.metadata.hasPendingWrites) return;
           if (pendingLocalWritesCount > 0 || (Date.now() - lastLocalWriteTimestamp) < 2500) return;
 
@@ -1568,7 +1726,6 @@
 
             let incomingOrders = Array.isArray(remoteState.orders) ? remoteState.orders : state.orders;
 
-            // If cloud still holds pre-purge pending records from before this update, clean and push back once
             const cloudPurgeKey = 'cr_cloud_pending_purged_v1';
             if (!localStorage.getItem(cloudPurgeKey)) {
               const { cleanedOrders, removedCount } = stripAllPendingAcrossOutlets(incomingOrders);
@@ -1580,19 +1737,27 @@
               }
             }
 
+            const updatedUsers = remoteState.users || state.users;
+            const syncedCurrentUser = localCurrentUser
+              ? (updatedUsers.find(u => u.id === localCurrentUser.id) || localCurrentUser)
+              : (remoteState.currentUser || null);
+
             state = {
               ...state,
               outlets: remoteState.outlets || state.outlets,
-              users: remoteState.users || state.users,
+              users: updatedUsers,
               catalog: remoteState.catalog || state.catalog,
               customCategories: remoteState.customCategories || state.customCategories,
               orders: incomingOrders,
+              cancelledOrders: Array.isArray(remoteState.cancelledOrders) ? remoteState.cancelledOrders : (state.cancelledOrders || []),
+              userPermissions: remoteState.userPermissions || state.userPermissions || {},
               lastSubmittedOrderId: remoteState.lastSubmittedOrderId ?? state.lastSubmittedOrderId,
               activeOutletId: localOutletId,
               adminDeptScope: remoteState.adminDeptScope || state.adminDeptScope,
               currency: remoteState.currency || state.currency,
-              currentUser: localCurrentUser || remoteState.currentUser || null
+              currentUser: syncedCurrentUser
             };
+            ensureAllUserPermissions();
 
             try {
               localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1607,6 +1772,8 @@
                 catalog: state.catalog,
                 customCategories: state.customCategories,
                 orders: state.orders,
+                cancelledOrders: state.cancelledOrders,
+                userPermissions: state.userPermissions,
                 lastSubmittedOrderId: state.lastSubmittedOrderId
               }));
             } catch (e) {
@@ -1617,6 +1784,7 @@
             if (fsBadge) fsBadge.textContent = "Connected to cr-daily (Live Sync Active)";
 
             if (state.currentUser && typeof renderCurrentView === "function") {
+              syncShellAccessControls();
               updateAdminNotificationBadges();
               populateOutletDropdowns();
               renderCurrentView();
@@ -1645,10 +1813,11 @@
         catalog: state.catalog,
         customCategories: state.customCategories,
         orders: state.orders,
+        cancelledOrders: state.cancelledOrders,
+        userPermissions: state.userPermissions,
         lastSubmittedOrderId: state.lastSubmittedOrderId
       });
 
-      // Guard against Firestore's 1MB (1,048,576 bytes) document limit by trimming oldest invoice attachments if oversized
       if (payload.length > 920000) {
         const trimmedOrders = JSON.parse(JSON.stringify(state.orders));
         for (let i = trimmedOrders.length - 1; i >= 0 && payload.length > 920000; i--) {
@@ -1663,6 +1832,7 @@
             catalog: state.catalog,
             customCategories: state.customCategories,
             orders: trimmedOrders,
+            userPermissions: state.userPermissions,
             lastSubmittedOrderId: state.lastSubmittedOrderId
           });
         }
@@ -1705,6 +1875,8 @@
           catalog: state.catalog,
           customCategories: state.customCategories,
           orders: state.orders,
+          cancelledOrders: state.cancelledOrders,
+          userPermissions: state.userPermissions,
           lastSubmittedOrderId: state.lastSubmittedOrderId
         }));
       } catch (e) {
@@ -1719,8 +1891,15 @@
       return `${cfg.symbol}${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
+    let activeToastTimeout = null;
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
+      if (activeToastTimeout) {
+        clearTimeout(activeToastTimeout);
+        activeToastTimeout = null;
+      }
+      container.innerHTML = '';
       const el = document.createElement('div');
       const colors = type === 'error'
         ? 'bg-red-600 text-white border-red-400'
@@ -1728,7 +1907,10 @@
       el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2 transition-all ${colors}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+      activeToastTimeout = setTimeout(() => {
+        el.remove();
+        activeToastTimeout = null;
+      }, 3500);
     }
 
     function applyTheme() {
@@ -1782,7 +1964,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // SEARCH BAR EXPAND / AUTO-COLLAPSE ON OUTSIDE CLICK (SEARCHES ALL CATEGORIES)
+    // SEARCH BAR EXPAND / AUTO-COLLAPSE
     // -------------------------------------------------------------------------
     function expandHeaderSearch() {
       document.getElementById('search-toggle-btn').classList.add('hidden');
@@ -1817,12 +1999,12 @@
     });
 
     // -------------------------------------------------------------------------
-    // AUTHENTICATION & CREATE ACCOUNT AUTO-DEPARTMENT LOCK
+    // AUTHENTICATION & CREATE ACCOUNT
     // -------------------------------------------------------------------------
     function populateRegisterOutlets() {
       const regSelect = document.getElementById('reg-outlet');
       if (regSelect) {
-        regSelect.innerHTML = state.outlets.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+        regSelect.innerHTML = state.outlets.map(o => `<option value="${o.id}">${escapeHtmlText(o.name)}</option>`).join('');
       }
     }
 
@@ -1887,13 +2069,8 @@
       state.dashFilter = 'today';
       state.selectedCategory = 'All';
       state.searchQuery = '';
-      if (user.role === 'Super Admin' || user.role === 'Admin') {
-        state.adminDeptScope = 'All';
-      } else if (user.role === 'Supply Buyer' || user.department === 'All') {
-        state.adminDeptScope = 'All';
-      } else {
-        state.adminDeptScope = user.department || 'Kitchen';
-      }
+      ensureAllUserPermissions();
+      state.adminDeptScope = getEffectiveDepartmentScope();
       if (user.outletId && state.outlets.some(o => o.id === user.outletId)) {
         state.activeOutletId = user.outletId;
       }
@@ -1920,7 +2097,7 @@
         return;
       }
 
-      state.users.push({
+      const newUser = {
         id: 'u-' + Date.now(),
         name,
         phone,
@@ -1930,7 +2107,9 @@
         department,
         outletId,
         status: 'pending'
-      });
+      };
+      state.users.push(newUser);
+      state.userPermissions[newUser.id] = getDefaultPermissionsForUser(newUser);
       saveState();
       e.target.reset();
       handleRegRoleChange();
@@ -1949,7 +2128,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // COMPACT ADAPTIVE HAMBURGER DRAWER & USER PROFILE MODAL
+    // DRAWER & PROFILE MODAL
     // -------------------------------------------------------------------------
     function openDrawer() {
       document.getElementById('drawer-backdrop').classList.remove('hidden');
@@ -1968,7 +2147,8 @@
       const privileged = isPrivilegedAdmin();
       const outletObj = state.outlets.find(o => o.id === u.outletId);
       const outletName = outletObj ? outletObj.name : getActiveOutlet().name;
-      const deptDisplay = (privileged || u.role === 'Supply Buyer' || u.department === 'All') ? 'Kitchen & Bar' : (u.department || 'Kitchen');
+      const scope = getEffectiveDepartmentScope();
+      const deptDisplay = scope === 'All' ? 'Kitchen & Bar' : scope;
 
       if (privileged) {
         openModal(
@@ -2004,7 +2184,7 @@
                 <div><span class="text-slate-400">Name:</span> <strong>${escapeHtmlText(u.name)}</strong></div>
                 <div><span class="text-slate-400">Phone:</span> <strong>${escapeHtmlText(u.phone || '—')}</strong></div>
                 <div><span class="text-slate-400">Role:</span> <strong>${escapeHtmlText(u.role)}</strong></div>
-                <div><span class="text-slate-400">Department:</span> <strong>${escapeHtmlText(deptDisplay)}</strong></div>
+                <div><span class="text-slate-400">Department Scope:</span> <strong>${escapeHtmlText(deptDisplay)}</strong></div>
                 <div><span class="text-slate-400">Assigned Outlet:</span> <strong>${escapeHtmlText(outletName)}</strong></div>
               </div>
               <p class="text-[11px] text-slate-400">Contact an Admin if you need to update your credentials or outlet assignment.</p>
@@ -2043,14 +2223,26 @@
     function getEffectiveDepartmentScope() {
       const u = state.currentUser;
       if (!u) return 'Kitchen';
+      const canKitchen = hasPermission('purchaseKitchen', u);
+      const canBar = hasPermission('purchaseBar', u);
+
       if (isPrivilegedAdmin()) {
-        return state.adminDeptScope || 'All';
-      }
-      if (u.role === 'Supply Buyer' || u.department === 'All') {
+        if (state.adminDeptScope === 'Kitchen' && canKitchen) return 'Kitchen';
+        if (state.adminDeptScope === 'Bar' && canBar) return 'Bar';
+        if (canKitchen && canBar) return 'All';
+        if (canKitchen) return 'Kitchen';
+        if (canBar) return 'Bar';
         return 'All';
       }
+
+      if (hasPermission('supplyBuying', u) || (canKitchen && canBar)) {
+        return 'All';
+      }
+      if (canBar && !canKitchen) return 'Bar';
+      if (canKitchen && !canBar) return 'Kitchen';
+
       const userDept = String(u.department || '').trim().toLowerCase();
-      if (userDept === 'bar') return 'Bar';
+      if (userDept === 'bar' || String(u.name || '').trim().toLowerCase().includes('bar')) return 'Bar';
       return 'Kitchen';
     }
 
@@ -2075,33 +2267,22 @@
       if (pill) pill.textContent = scope === 'All' ? 'Kitchen & Bar' : scope;
     }
 
-    function enterAppShell() {
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-
-      const versionEl = document.getElementById('drawer-app-version');
-      if (versionEl) versionEl.textContent = APP_VERSION;
-
+    function syncShellAccessControls() {
       const u = state.currentUser;
+      if (!u) return;
       const privileged = isPrivilegedAdmin();
-      const canSeeBothDepts = privileged || u.role === 'Supply Buyer' || u.department === 'All';
-
-      if (!privileged) {
-        state.adminDeptScope = canSeeBothDepts ? 'All' : getEffectiveDepartmentScope();
-        if (u.outletId && state.outlets.some(o => o.id === u.outletId)) {
-          state.activeOutletId = u.outletId;
-        }
-      }
+      const scope = getEffectiveDepartmentScope();
 
       document.getElementById('drawer-user-name').textContent = u.name;
       document.getElementById('drawer-user-role').textContent = u.role;
-      document.getElementById('drawer-user-dept').textContent = canSeeBothDepts ? 'Kitchen & Bar' : getEffectiveDepartmentScope();
+      document.getElementById('drawer-user-dept').textContent = scope === 'All' ? 'Kitchen & Bar' : scope;
       document.getElementById('drawer-user-avatar').textContent = u.name.charAt(0).toUpperCase();
 
       const adminBtn = document.getElementById('drawer-admin-btn');
-      adminBtn.classList.toggle('hidden', !privileged);
-      if (privileged) {
-        document.getElementById('drawer-admin-label').textContent = 'Admin Pannel';
+      const allowAdminPanel = canAccessAdminPanel();
+      adminBtn.classList.toggle('hidden', !allowAdminPanel);
+      if (allowAdminPanel) {
+        document.getElementById('drawer-admin-label').textContent = u.role === 'Super Admin' ? 'Super Admin Panel' : 'Admin Pannel';
         document.getElementById('admin-role-badge').textContent = u.role;
       }
 
@@ -2113,10 +2294,30 @@
         el.classList.toggle('flex', privileged);
       });
 
-      document.getElementById('settings-catalog-group').classList.toggle('hidden', !privileged);
+      document.getElementById('settings-catalog-group').classList.toggle('hidden', !hasPermission('catalogManager'));
       document.getElementById('settings-outlet-group').classList.toggle('hidden', !privileged);
       document.getElementById('settings-backup-group').classList.toggle('hidden', !privileged);
       document.getElementById('settings-firestore-group').classList.toggle('hidden', !privileged);
+    }
+
+    function enterAppShell() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const versionEl = document.getElementById('drawer-app-version');
+      if (versionEl) versionEl.textContent = APP_VERSION;
+
+      const u = state.currentUser;
+      const privileged = isPrivilegedAdmin();
+
+      if (!privileged) {
+        state.adminDeptScope = getEffectiveDepartmentScope();
+        if (u.outletId && state.outlets.some(o => o.id === u.outletId)) {
+          state.activeOutletId = u.outletId;
+        }
+      }
+
+      syncShellAccessControls();
 
       const adminOutletWrap = document.getElementById('header-outlet-admin-wrap');
       const lockedOutletWrap = document.getElementById('header-outlet-locked-wrap');
@@ -2144,7 +2345,8 @@
       applyTheme();
       applyLanguage();
 
-      if (u.role === 'Supply Buyer') {
+      const canPurchaseAny = hasPermission('purchaseKitchen') || hasPermission('purchaseBar');
+      if (!canPurchaseAny && hasPermission('supplyBuying')) {
         state.purchaseSubTab = 'supply';
       } else {
         state.purchaseSubTab = 'catalog';
@@ -2155,13 +2357,13 @@
 
     function updateAdminNotificationBadges() {
       const pendingCount = state.users.filter(u => u.status === 'pending').length;
-      const isAdminOnly = state.currentUser && state.currentUser.role === 'Admin';
+      const canApproveUsers = canAccessAdminPanel();
 
       const bellBtn = document.getElementById('admin-notif-btn');
       const bellBadge = document.getElementById('admin-notif-badge');
       const drawerBadge = document.getElementById('drawer-admin-badge');
 
-      if (isAdminOnly) {
+      if (canApproveUsers) {
         bellBtn.classList.remove('hidden');
         bellBadge.textContent = pendingCount;
         bellBadge.classList.toggle('hidden', pendingCount === 0);
@@ -2205,8 +2407,12 @@
     }
 
     function navigateTo(view) {
-      if ((view === 'admin' || view === 'catalog-manager') && !isPrivilegedAdmin()) {
-        showToast('Access restricted to Super Admin & Admin.', 'error');
+      if (view === 'admin' && !canAccessAdminPanel()) {
+        showToast('Access restricted by Super Admin permissions.', 'error');
+        return;
+      }
+      if (view === 'catalog-manager' && !hasPermission('catalogManager')) {
+        showToast('Products Photo, Name & Catalog Manager permission is disabled for your account.', 'error');
         return;
       }
       state.activeView = view;
@@ -2223,7 +2429,7 @@
         btn.className = active
           ? 'drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow transition'
           : 'drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition';
-        if (btn.id === 'drawer-admin-btn' && !isPrivilegedAdmin()) {
+        if (btn.id === 'drawer-admin-btn' && !canAccessAdminPanel()) {
           btn.classList.add('hidden');
         }
       });
@@ -2472,7 +2678,20 @@
     // -------------------------------------------------------------------------
     // KITCHEN & BAR PURCHASE REQUISITION & SUPPLY WORKSPACE
     // -------------------------------------------------------------------------
+    function canUserPurchaseDepartment(dept) {
+      if (dept === 'Bar') return hasPermission('purchaseBar');
+      return hasPermission('purchaseKitchen');
+    }
+
+    function canUserPurchaseAny() {
+      return hasPermission('purchaseKitchen') || hasPermission('purchaseBar');
+    }
+
     function switchPurchaseSubTab(tab) {
+      if (tab === 'catalog' && !canUserPurchaseAny()) {
+        showToast('Purchase Kitchen & Purchase Bar permissions are disabled for your account.', 'error');
+        tab = 'supply';
+      }
       state.purchaseSubTab = tab;
       const isCat = tab === 'catalog';
       document.getElementById('purchase-catalog-panel').classList.toggle('hidden', !isCat);
@@ -2491,8 +2710,12 @@
 
     function getScopedCatalogItems() {
       const scope = getEffectiveDepartmentScope();
-      if (scope === 'All') return state.catalog;
-      return state.catalog.filter(i => (i.department || 'Kitchen') === scope);
+      return state.catalog.filter(i => {
+        const dept = i.department || 'Kitchen';
+        if (!canUserPurchaseDepartment(dept)) return false;
+        if (scope === 'All') return true;
+        return dept === scope;
+      });
     }
 
     function renderPurchaseWorkspace() {
@@ -2506,8 +2729,16 @@
       }));
       document.getElementById('pending-supply-pill').textContent = pendingCount;
 
-      const role = state.currentUser?.role;
-      const canCreatePurchaseOrder = role === 'Purchaser' || role === 'Admin' || role === 'Super Admin';
+      const canCreatePurchaseOrder = canUserPurchaseAny();
+      const subtabCatalogBtn = document.getElementById('subtab-catalog');
+      if (subtabCatalogBtn) {
+        subtabCatalogBtn.classList.toggle('hidden', !canCreatePurchaseOrder);
+      }
+      if (!canCreatePurchaseOrder && state.purchaseSubTab === 'catalog') {
+        state.purchaseSubTab = 'supply';
+        document.getElementById('purchase-catalog-panel').classList.add('hidden');
+        document.getElementById('purchase-supply-panel').classList.remove('hidden');
+      }
       const topActions = document.getElementById('top-requisition-actions');
       if (topActions) {
         topActions.classList.toggle('hidden', !canCreatePurchaseOrder || state.purchaseSubTab !== 'catalog');
@@ -2549,9 +2780,6 @@
     }
 
     function renderCatalogGrid() {
-      const role = state.currentUser?.role;
-      const canCreatePurchaseOrder = role === 'Purchaser' || role === 'Admin' || role === 'Super Admin';
-
       const scopedItems = getScopedCatalogItems();
       const isSearching = Boolean(state.searchQuery);
 
@@ -2564,11 +2792,13 @@
 
       const grid = document.getElementById('catalog-items-grid');
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-slate-400 bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-slate-800">No matching items found.</div>`;
+        grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-slate-400 bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-slate-800">No permitted catalog items found.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(item => {
+        const dept = item.department || 'Kitchen';
+        const canEditThisItem = canUserPurchaseDepartment(dept);
         const qty = state.draftQtys[item.id] ?? 0;
         const unit = state.draftUnits[item.id] || item.defaultUnit;
         const hasQty = Number(qty) > 0;
@@ -2584,14 +2814,15 @@
               ${thumbHtml}
               <div class="min-w-0 flex-1">
                 <div class="font-extrabold text-[15.5px] sm:text-base leading-snug text-slate-900 dark:text-white break-words">${safeName}</div>
+                <div class="text-[10px] font-semibold text-slate-400 mt-0.5">${escapeHtmlText(dept)} • ${escapeHtmlText(item.category)}</div>
               </div>
             </div>
 
             <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
-              <button type="button" ${!canCreatePurchaseOrder ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 dark:text-slate-100 dark:border dark:border-slate-500 font-bold text-sm disabled:opacity-40">-</button>
-              <input type="number" min="0" step="any" ${!canCreatePurchaseOrder ? 'disabled' : ''} value="${qty}" oninput="setDraftQty('${item.id}', this.value)" class="w-16 text-center py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-extrabold outline-none disabled:opacity-50" />
-              <button type="button" ${!canCreatePurchaseOrder ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 font-bold text-sm disabled:opacity-40">+</button>
-              <select ${!canCreatePurchaseOrder ? 'disabled' : ''} onchange="setDraftUnit('${item.id}', this.value)" class="px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none disabled:opacity-50">
+              <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 dark:text-slate-100 dark:border dark:border-slate-500 font-bold text-sm disabled:opacity-40">-</button>
+              <input type="number" min="0" step="any" ${!canEditThisItem ? 'disabled' : ''} value="${qty}" oninput="setDraftQty('${item.id}', this.value)" class="w-16 text-center py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-extrabold outline-none disabled:opacity-50" />
+              <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 font-bold text-sm disabled:opacity-40">+</button>
+              <select ${!canEditThisItem ? 'disabled' : ''} onchange="setDraftUnit('${item.id}', this.value)" class="px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none disabled:opacity-50">
                 ${UNITS.map(u => `<option value="${u}" ${u === unit ? 'selected' : ''}>${u}</option>`).join('')}
               </select>
             </div>
@@ -2624,7 +2855,11 @@
     }
 
     function updateDraftSummaryBar() {
-      const count = Object.values(state.draftQtys).filter(q => Number(q) > 0).length;
+      const count = Object.entries(state.draftQtys).filter(([itemId, q]) => {
+        if (Number(q) <= 0) return false;
+        const item = state.catalog.find(c => c.id === itemId);
+        return item && canUserPurchaseDepartment(item.department || 'Kitchen');
+      }).length;
       const selEl = document.getElementById('draft-selected-count');
       const topEl = document.getElementById('top-submit-count');
       if (selEl) selEl.textContent = `${count} selected`;
@@ -2632,9 +2867,21 @@
     }
 
     function submitPurchaserOrder() {
-      const selectedEntries = Object.entries(state.draftQtys).filter(([_, q]) => Number(q) > 0);
+      if (!canUserPurchaseAny()) {
+        showToast('Purchase Kitchen & Purchase Bar permissions are disabled for your account.', 'error');
+        return;
+      }
+      const scope = getEffectiveDepartmentScope();
+      const selectedEntries = Object.entries(state.draftQtys).filter(([itemId, q]) => {
+        if (Number(q) <= 0) return false;
+        const item = state.catalog.find(c => c.id === itemId);
+        if (!item) return false;
+        const itemDept = item.department || 'Kitchen';
+        if (!canUserPurchaseDepartment(itemDept)) return false;
+        return scope === 'All' || itemDept === scope;
+      });
       if (selectedEntries.length === 0) {
-        showToast('Enter quantity greater than 0 for at least one item.', 'error');
+        showToast('Enter quantity greater than 0 for at least one permitted item.', 'error');
         return;
       }
 
@@ -2642,7 +2889,7 @@
       const items = selectedEntries.map(([itemId, qty], idx) => {
         const item = state.catalog.find(c => c.id === itemId);
         const unit = state.draftUnits[itemId] || item.defaultUnit;
-        const itemDept = item.department || state.currentUser?.department || 'Kitchen';
+        const itemDept = item.department || 'Kitchen';
         return {
           lineId: `ln-${Date.now()}-${idx}`,
           itemId: item.id,
@@ -2663,7 +2910,7 @@
       });
 
       const deptsPresent = [...new Set(items.map(i => i.department))];
-      const orderDept = deptsPresent.length === 1 ? deptsPresent[0] : (state.currentUser?.department || 'Kitchen');
+      const orderDept = deptsPresent.length === 1 ? deptsPresent[0] : 'Kitchen & Bar';
       const newOrderId = 'po-' + Date.now();
 
       state.orders.unshift({
@@ -2803,7 +3050,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // STANDALONE PRODUCTS PHOTO, NAME & CATALOGUE MANAGER (FROM SETTINGS)
+    // STANDALONE PRODUCTS PHOTO, NAME & CATALOGUE MANAGER
     // -------------------------------------------------------------------------
     let pendingNewItemPhotoData = '';
 
@@ -2827,7 +3074,7 @@
     }
 
     function saveCatalogManagerChanges() {
-      if (!isPrivilegedAdmin()) return;
+      if (!hasPermission('catalogManager')) return;
       document.querySelectorAll('#admin-photo-grid input[data-item-id]').forEach(inp => {
         const itemId = inp.getAttribute('data-item-id');
         const trimmed = inp.value.trim();
@@ -2873,8 +3120,9 @@
       const dateInput = document.getElementById('supply-date-filter');
       const targetDate = dateInput.value || todayISO();
 
-      const role = state.currentUser?.role;
-      const canFulfillSupply = role === 'Supply Buyer' || role === 'Admin' || role === 'Super Admin';
+      const canFulfillSupply = hasPermission('supplyBuying');
+      const canClearAllPending = isPrivilegedAdmin();
+      const canCancelOrderLine = hasPermission('orderCancel');
       const scope = getEffectiveDepartmentScope();
 
       const scopePill = document.getElementById('supply-dept-scope-pill');
@@ -2892,7 +3140,7 @@
         ordersBar.classList.remove('hidden');
         ordersChips.innerHTML = outletOrders.map((ord, idx) => {
           const isSelected = state.lastSubmittedOrderId === ord.id;
-          const deptLabel = ord.department === 'Bar' ? 'Bar' : 'Kitchen';
+          const deptLabel = ord.department === 'Bar' ? 'Bar' : (ord.department === 'Kitchen & Bar' ? 'Kitchen & Bar' : 'Kitchen');
           return `
             <button type="button" onclick="selectOrderBatchForShare('${escapeHtmlAttr(ord.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
               isSelected
@@ -2931,7 +3179,7 @@
 
       const clearAllBtn = document.getElementById('btn-clear-all-pending');
       if (clearAllBtn) {
-        clearAllBtn.classList.toggle('hidden', !canFulfillSupply || pendingLines.length === 0);
+        clearAllBtn.classList.toggle('hidden', !canClearAllPending || pendingLines.length === 0);
       }
 
       const pendingContainer = document.getElementById('supply-pending-list');
@@ -2971,8 +3219,8 @@
                     <div class="text-[9px] uppercase font-bold text-slate-400">Ordered</div>
                     <div class="text-xs font-extrabold">${line.reqQty} ${escapeHtmlText(line.reqUnit)}</div>
                   </div>
-                  ${canFulfillSupply ? `
-                    <button type="button" onclick="confirmDeletePendingSupplyLine('${escapeHtmlAttr(line.orderId)}', '${escapeHtmlAttr(line.lineId)}')" aria-label="Remove item" title="Remove item" class="p-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 shrink-0">
+                  ${canCancelOrderLine ? `
+                    <button type="button" onclick="confirmDeletePendingSupplyLine('${escapeHtmlAttr(line.orderId)}', '${escapeHtmlAttr(line.lineId)}')" aria-label="Cancel order item" title="Cancel order item" class="p-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 shrink-0">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                   ` : ''}
@@ -3053,6 +3301,41 @@
         }).join('');
       }
 
+      const cancelledContainer = document.getElementById('supply-cancelled-list');
+      if (cancelledContainer) {
+        const cancelledItems = (state.cancelledOrders || []).filter(c => {
+          if (c.outletId !== state.activeOutletId) return false;
+          if (targetDate && c.orderDate && c.orderDate !== targetDate && c.cancelledDate !== targetDate) return false;
+          const itemDept = c.department || 'Kitchen';
+          return scope === 'All' || itemDept === scope;
+        });
+
+        if (cancelledItems.length === 0) {
+          cancelledContainer.innerHTML = `<div class="p-5 text-center text-xs text-slate-400">No cancelled or removed orders for ${targetDate}.</div>`;
+        } else {
+          cancelledContainer.innerHTML = cancelledItems.map(c => {
+            const deptTag = c.department === 'Bar'
+              ? `<span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 text-[10px] font-extrabold uppercase">Bar Item</span>`
+              : `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-extrabold uppercase">Kitchen</span>`;
+            return `
+              <div class="p-3.5 flex items-center justify-between gap-2 bg-red-500/[0.04]">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${deptTag}
+                    <span class="font-bold text-xs sm:text-sm text-red-600 dark:text-red-400 break-words">${escapeHtmlText(c.name)}</span>
+                    <span class="text-[11px] font-bold text-slate-500">(${c.reqQty} ${escapeHtmlText(c.reqUnit)})</span>
+                  </div>
+                  <div class="text-[11px] font-bold text-red-600 dark:text-red-400 mt-1">
+                    Removed by ${escapeHtmlText(c.removedBy)} (${escapeHtmlText(c.removedByRole || '')}) • ${escapeHtmlText(c.cancelledDate)} at ${escapeHtmlText(c.cancelledTime)}
+                  </div>
+                </div>
+                <span class="px-2 py-1 rounded-lg bg-red-500/15 text-red-600 dark:text-red-400 text-[10px] font-extrabold uppercase shrink-0">Cancelled</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
       recalculateSupplyTally(targetDate);
     }
 
@@ -3088,6 +3371,10 @@
     }
 
     async function attachSupplyInvoice(lineId, event, defaultQty = 0, defaultUnit = 'kg') {
+      if (!hasPermission('supplyBuying')) {
+        showToast('Supply Buying permission is disabled for your account.', 'error');
+        return;
+      }
       const file = event.target.files[0];
       if (!file) return;
       const compressedData = await compressImageDataUrl(file, 720, 0.72);
@@ -3098,154 +3385,199 @@
     }
 
     function submitSupplyLine(orderId, lineId) {
-      const role = state.currentUser?.role;
-      if (role !== 'Supply Buyer' && role !== 'Admin' && role !== 'Super Admin') {
-        showToast('Not authorized to submit supply purchases.', 'error');
+      if (!hasPermission('supplyBuying')) {
+        showToast('Supply Buying permission is disabled for your account.', 'error');
         return;
       }
+
       const order = state.orders.find(o => o.id === orderId);
-      const line = order?.items.find(l => l.lineId === lineId);
-      if (!line || line.status === 'submitted') return;
+      if (!order) return;
+      const line = order.items.find(l => l.lineId === lineId);
+      if (!line) return;
 
-      const edit = state.supplyEdits[lineId] || {};
-      const boughtQty = Number(edit.boughtQty !== undefined ? edit.boughtQty : line.reqQty);
-      const boughtUnit = edit.boughtUnit || line.reqUnit;
-      const netPrice = Number(edit.netPrice) || 0;
+      const edit = state.supplyEdits[lineId] || {
+        shopName: line.shopName || 'Male Shop',
+        boughtQty: line.reqQty,
+        boughtUnit: line.reqUnit,
+        netPrice: 0,
+        invoiceData: line.invoiceData || '',
+        invoiceName: line.invoiceName || ''
+      };
 
-      line.shopName = (edit.shopName || 'Male Shop').trim() || 'Male Shop';
+      const boughtQty = Number(edit.boughtQty);
+      const netPrice = Number(edit.netPrice);
+
+      if (boughtQty <= 0) {
+        showToast('Enter bought quantity greater than 0.', 'error');
+        return;
+      }
+      if (netPrice <= 0) {
+        showToast('Enter net price before submitting.', 'error');
+        return;
+      }
+
+      line.shopName = (edit.shopName || 'Male Shop').trim();
       line.boughtQty = boughtQty;
-      line.boughtUnit = boughtUnit;
-      line.totalPrice = netPrice;
-      line.unitPrice = boughtQty > 0 ? (netPrice / boughtQty) : 0;
+      line.boughtUnit = edit.boughtUnit || line.reqUnit;
+      line.totalPrice = Number(netPrice.toFixed(2));
+      line.unitPrice = Number((line.totalPrice / boughtQty).toFixed(4));
       line.invoiceData = edit.invoiceData || '';
       line.invoiceName = edit.invoiceName || '';
       line.status = 'submitted';
 
-      state.lastSubmittedOrderId = orderId;
       delete state.supplyEdits[lineId];
       saveState();
       renderPurchaseWorkspace();
-      showToast(`Submitted & locked "${line.name}" (${formatMoney(netPrice)})`);
+      showToast(`${line.name} locked (${formatMoney(line.totalPrice)})`);
     }
 
     function confirmDeletePendingSupplyLine(orderId, lineId) {
-      const role = state.currentUser?.role;
-      if (role !== 'Supply Buyer' && role !== 'Admin' && role !== 'Super Admin') {
-        showToast('Not authorized to remove this item.', 'error');
+      if (!hasPermission('orderCancel')) {
+        showToast('Order Cancel permission is disabled for your account.', 'error');
         return;
       }
       const order = state.orders.find(o => o.id === orderId);
-      const line = order?.items.find(l => l.lineId === lineId);
-      if (!line) {
-        showToast('Item not found or already deleted.', 'error');
-        renderPurchaseWorkspace();
-        return;
-      }
+      if (!order) return;
+      const line = order.items.find(l => l.lineId === lineId);
+      if (!line || line.status === 'submitted') return;
 
       openModal(
-        'Remove Pending Item',
+        'Cancel Order Item',
+        `<p>Are you sure you want to cancel <strong>${escapeHtmlText(line.name)}</strong> (${line.reqQty} ${escapeHtmlText(line.reqUnit)})? A permanent cancellation record with your name will be logged.</p>`,
         `
-          <p>Are you sure you want to remove <strong>"${escapeHtmlText(line.name)}"</strong> (${line.reqQty} ${escapeHtmlText(line.reqUnit)}) from the pending list?</p>
-          <p class="text-[11px] text-slate-400">This will permanently remove the item across all synced devices.</p>
-        `,
-        `
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
-          <button type="button" onclick="deletePendingSupplyLine('${escapeHtmlAttr(orderId)}', '${escapeHtmlAttr(lineId)}')" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Remove</button>
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Keep</button>
+          <button type="button" onclick="deletePendingSupplyLine('${escapeHtmlAttr(orderId)}', '${escapeHtmlAttr(lineId)}')" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Cancel Order</button>
         `
       );
     }
 
     function deletePendingSupplyLine(orderId, lineId) {
-      const order = state.orders.find(o => o.id === orderId);
-      if (!order) {
-        closeModal();
-        showToast('Order not found in current state.', 'error');
-        renderPurchaseWorkspace();
+      if (!hasPermission('orderCancel')) {
+        showToast('Order Cancel permission is disabled for your account.', 'error');
         return;
       }
-      const idx = order.items.findIndex(l => l.lineId === lineId);
-      if (idx === -1) {
-        closeModal();
-        showToast('Item already removed or not found.', 'error');
-        renderPurchaseWorkspace();
-        return;
-      }
-      if (order.items[idx].status === 'submitted') {
-        closeModal();
-        showToast('Submitted items are locked and cannot be removed here.', 'error');
-        return;
-      }
+      const orderIdx = state.orders.findIndex(o => o.id === orderId);
+      if (orderIdx === -1) return;
+      const order = state.orders[orderIdx];
+      const lineIdx = order.items.findIndex(l => l.lineId === lineId);
+      if (lineIdx === -1) return;
 
-      const removedName = order.items[idx].name;
-      order.items.splice(idx, 1);
+      const removedLine = order.items[lineIdx];
+      if (removedLine.status === 'submitted') return;
+
+      if (!Array.isArray(state.cancelledOrders)) state.cancelledOrders = [];
+      state.cancelledOrders.unshift({
+        id: 'cancel-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        outletId: order.outletId,
+        department: removedLine.department || order.department || 'Kitchen',
+        name: removedLine.name,
+        category: removedLine.category || '',
+        reqQty: removedLine.reqQty,
+        reqUnit: removedLine.reqUnit,
+        orderDate: order.date || todayISO(),
+        purchaserName: order.purchaserName || 'Staff',
+        removedBy: state.currentUser ? state.currentUser.name : 'Staff',
+        removedByRole: state.currentUser ? state.currentUser.role : '',
+        cancelledDate: todayISO(),
+        cancelledTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      order.items.splice(lineIdx, 1);
+      delete state.supplyEdits[lineId];
 
       if (order.items.length === 0) {
-        const orderIdx = state.orders.findIndex(o => o.id === orderId);
-        if (orderIdx !== -1) state.orders.splice(orderIdx, 1);
+        state.orders.splice(orderIdx, 1);
+        if (state.lastSubmittedOrderId === orderId) state.lastSubmittedOrderId = null;
       }
 
-      delete state.supplyEdits[lineId];
       saveState();
       closeModal();
       renderPurchaseWorkspace();
-      showToast(`Removed "${removedName}" and synced`);
+      showToast('Order cancelled & logged under Cancelled Orders');
     }
 
     function confirmForceClearAllPending() {
-      const role = state.currentUser?.role;
-      if (role !== 'Supply Buyer' && role !== 'Admin' && role !== 'Super Admin') {
-        showToast('Not authorized to clear pending orders.', 'error');
+      if (!isPrivilegedAdmin()) return;
+      const targetDate = document.getElementById('supply-date-filter')?.value || todayISO();
+      const scope = getEffectiveDepartmentScope();
+      const outletName = getActiveOutlet().name;
+
+      let count = 0;
+      state.orders.forEach(o => {
+        if (o.outletId !== state.activeOutletId || o.date !== targetDate) return;
+        o.items.forEach(it => {
+          const itemDept = it.department || o.department || 'Kitchen';
+          if (scope !== 'All' && itemDept !== scope) return;
+          if (it.status !== 'submitted') count++;
+        });
+      });
+
+      if (count === 0) {
+        showToast('No pending items to clear for this date.');
         return;
       }
 
       openModal(
         'Clear All Pending Items',
+        `<p>Permanently remove all <strong>${count}</strong> pending / unbought items for <strong>${escapeHtmlText(outletName)}</strong> on <strong>${targetDate}</strong>? Completed &amp; bought items will remain untouched.</p>`,
         `
-          <p>Remove all unbought pending items for the selected date, or force-clear all pending items across <strong>all outlets</strong>?</p>
-          <p class="text-[11px] text-slate-400">Submitted / bought items will remain safely locked.</p>
-        `,
-        `
-          <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
-          <button type="button" onclick="forceClearAllPendingForDate(false)" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">This Outlet &amp; Date</button>
-          <button type="button" onclick="forceClearAllPendingForDate(true)" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">All Outlets</button>
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="forceClearAllPending('${escapeHtmlAttr(targetDate)}')" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Clear All (${count})</button>
         `
       );
     }
 
-    function forceClearAllPendingForDate(allOutlets = false) {
-      const targetDate = document.getElementById('supply-date-filter')?.value || todayISO();
+    function forceClearAllPending(targetDate) {
+      if (!isPrivilegedAdmin()) return;
       const scope = getEffectiveDepartmentScope();
-      let removedCount = 0;
+      let removed = 0;
+      const removedByName = state.currentUser ? state.currentUser.name : 'Admin';
+      const removedByRole = state.currentUser ? state.currentUser.role : 'Admin';
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (!Array.isArray(state.cancelledOrders)) state.cancelledOrders = [];
 
-      if (allOutlets) {
-        const res = stripAllPendingAcrossOutlets(state.orders);
-        state.orders = res.cleanedOrders;
-        removedCount = res.removedCount;
-        state.supplyEdits = {};
-      } else {
-        state.orders = state.orders
-          .map(order => {
-            if (order.outletId !== state.activeOutletId || order.date !== targetDate) return order;
-            const remaining = order.items.filter(it => {
-              const itemDept = it.department || order.department || 'Kitchen';
-              const matchesScope = scope === 'All' || itemDept === scope;
-              if (it.status !== 'submitted' && matchesScope) {
-                removedCount++;
-                delete state.supplyEdits[it.lineId];
-                return false;
-              }
-              return true;
-            });
-            return { ...order, items: remaining };
-          })
-          .filter(order => order.items.length > 0);
-      }
+      state.orders = state.orders
+        .map(order => {
+          if (order.outletId !== state.activeOutletId || order.date !== targetDate) return order;
+          const keptItems = order.items.filter(it => {
+            const itemDept = it.department || order.department || 'Kitchen';
+            const inScope = scope === 'All' || itemDept === scope;
+            if (inScope && it.status !== 'submitted') {
+              removed++;
+              state.cancelledOrders.unshift({
+                id: 'cancel-' + Date.now() + '-' + removed,
+                outletId: order.outletId,
+                department: itemDept,
+                name: it.name,
+                category: it.category || '',
+                reqQty: it.reqQty,
+                reqUnit: it.reqUnit,
+                orderDate: order.date || todayISO(),
+                purchaserName: order.purchaserName || 'Staff',
+                removedBy: removedByName,
+                removedByRole: removedByRole,
+                cancelledDate: todayISO(),
+                cancelledTime: nowTime
+              });
+              delete state.supplyEdits[it.lineId];
+              return false;
+            }
+            return true;
+          });
+          return { ...order, items: keptItems };
+        })
+        .filter(order => {
+          if (order.items.length === 0) {
+            if (state.lastSubmittedOrderId === order.id) state.lastSubmittedOrderId = null;
+            return false;
+          }
+          return true;
+        });
 
-      closeModal();
       saveState();
+      closeModal();
       renderPurchaseWorkspace();
-      if (state.activeView === 'dashboard') renderDashboard();
-      showToast(`Force-removed ${removedCount} pending item(s) and synced`);
+      showToast(`Cleared & logged ${removed} pending items`);
     }
 
     function openInvoiceModal(orderId, lineId) {
@@ -3253,16 +3585,15 @@
       const line = order?.items.find(l => l.lineId === lineId);
       if (!line || !line.invoiceData) return;
 
-      document.getElementById('invoice-modal-title').textContent = `${line.name} — Bill (${line.shopName})`;
-      document.getElementById('invoice-modal-meta').textContent = `Bought: ${line.boughtQty} ${line.boughtUnit} • Net: ${formatMoney(line.totalPrice)}`;
+      document.getElementById('invoice-modal-title').textContent = `${line.name} — Supplier Invoice`;
+      document.getElementById('invoice-modal-meta').textContent = `${line.shopName} • ${order.date} • Net: ${formatMoney(line.totalPrice)}`;
       const content = document.getElementById('invoice-modal-content');
 
       if (line.invoiceData.startsWith('data:application/pdf')) {
-        content.innerHTML = `<iframe src="${line.invoiceData}" class="w-full h-[65vh] rounded-xl"></iframe>`;
+        content.innerHTML = `<iframe src="${line.invoiceData}" class="w-full h-[65vh] rounded-xl border-0"></iframe>`;
       } else {
-        content.innerHTML = `<img src="${line.invoiceData}" alt="Invoice" class="max-h-[70vh] rounded-xl shadow-lg object-contain" />`;
+        content.innerHTML = `<img src="${line.invoiceData}" alt="Invoice" class="max-h-[70vh] w-auto rounded-xl shadow-lg object-contain" />`;
       }
-
       const modal = document.getElementById('invoice-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -3275,143 +3606,146 @@
     }
 
     // -------------------------------------------------------------------------
-    // CLEAN EXACT-ORDER WHATSAPP, VIBER & PDF SHARING (INCLUDES PURCHASER NAME)
+    // CLEAN SOCIAL SHARING (NO EMOJIS, INCLUDES PURCHASER NAME)
     // -------------------------------------------------------------------------
-    function getExactSubmittedOrder() {
+    function getExactOrderForSharing() {
+      const outlet = getActiveOutlet();
       const scope = getEffectiveDepartmentScope();
-      const outletOrders = state.orders.filter(o => {
-        if (o.outletId !== state.activeOutletId) return false;
-        if (scope === 'All') return true;
-        return o.items.some(it => (it.department || o.department || 'Kitchen') === scope);
+      const targetDate = document.getElementById('supply-date-filter')?.value || todayISO();
+
+      const draftEntries = Object.entries(state.draftQtys).filter(([itemId, q]) => {
+        if (Number(q) <= 0) return false;
+        const item = state.catalog.find(c => c.id === itemId);
+        if (!item) return false;
+        const itemDept = item.department || 'Kitchen';
+        if (!canUserPurchaseDepartment(itemDept)) return false;
+        return scope === 'All' || itemDept === scope;
       });
-      if (!outletOrders.length) return null;
-      if (state.lastSubmittedOrderId) {
-        const match = outletOrders.find(o => o.id === state.lastSubmittedOrderId);
-        if (match) return match;
+
+      if (draftEntries.length > 0) {
+        return {
+          outletName: outlet.name,
+          date: todayISO(),
+          purchaserName: state.currentUser ? state.currentUser.name : 'Staff',
+          items: draftEntries.map(([itemId, qty]) => {
+            const item = state.catalog.find(c => c.id === itemId);
+            const unit = state.draftUnits[itemId] || item.defaultUnit;
+            return { name: item.name, qty, unit };
+          })
+        };
       }
-      return outletOrders[0];
+
+      const outletOrders = getScopedOrdersForDate(targetDate);
+      if (outletOrders.length === 0) return null;
+
+      let chosenOrder = outletOrders.find(o => o.id === state.lastSubmittedOrderId);
+      if (!chosenOrder) chosenOrder = outletOrders[0];
+
+      return {
+        outletName: outlet.name,
+        date: chosenOrder.date,
+        purchaserName: chosenOrder.purchaserName || (state.currentUser ? state.currentUser.name : 'Staff'),
+        items: chosenOrder.items.map(it => ({
+          name: it.name,
+          qty: it.status === 'submitted' ? it.boughtQty : it.reqQty,
+          unit: it.status === 'submitted' ? it.boughtUnit : it.reqUnit
+        }))
+      };
     }
 
-    function formatCleanExactOrderText() {
-      const outlet = getActiveOutlet();
-      const order = getExactSubmittedOrder();
-      if (!order || !order.items.length) {
-        return `${outlet.name}\nNo submitted order items found.`;
-      }
+    function buildCleanSocialOrderText() {
+      const orderData = getExactOrderForSharing();
+      if (!orderData || orderData.items.length === 0) return null;
 
-      const isBarOrder = order.department === 'Bar' || order.items.every(i => i.department === 'Bar');
-      const lines = [outlet.name];
-      if (isBarOrder) {
-        lines.push('Bar');
-      }
-      lines.push(`Date: ${order.date}`);
-      lines.push(`Purchaser: ${order.purchaserName || 'Staff'}`);
-      lines.push('');
+      const lines = [
+        `*${orderData.outletName.toUpperCase()}*`,
+        `Date: ${orderData.date}`,
+        `Purchaser: ${orderData.purchaserName}`,
+        `--------------------------------`
+      ];
 
-      order.items.forEach((it, idx) => {
-        const qty = it.status === 'submitted' ? (it.boughtQty ?? it.reqQty) : it.reqQty;
-        const unit = it.status === 'submitted' ? (it.boughtUnit || it.reqUnit) : it.reqUnit;
-        lines.push(`${idx + 1}. ${it.name} - ${qty} ${unit}`);
+      orderData.items.forEach((it, idx) => {
+        lines.push(`${idx + 1}. ${it.name} — ${it.qty} ${it.unit}`);
       });
 
       return lines.join('\n');
     }
 
     function shareExactOrderWhatsApp() {
-      const txt = formatCleanExactOrderText();
-      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+      const msg = buildCleanSocialOrderText();
+      if (!msg) { showToast('Enter quantities or submit an order first.', 'error'); return; }
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function shareExactOrderViber() {
-      const txt = formatCleanExactOrderText();
-      window.open(`viber://forward?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+      const msg = buildCleanSocialOrderText();
+      if (!msg) { showToast('Enter quantities or submit an order first.', 'error'); return; }
+      window.open(`viber://forward?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    async function shareExactOrderPDF() {
-      const outlet = getActiveOutlet();
-      const order = getExactSubmittedOrder();
-      if (!order || !order.items.length) {
-        showToast('No submitted order available to export.', 'error');
+    function shareExactOrderPDF() {
+      const orderData = getExactOrderForSharing();
+      if (!orderData || orderData.items.length === 0) {
+        showToast('Enter quantities or submit an order first.', 'error');
         return;
       }
-      if (!window.jspdf) {
-        showToast('PDF engine loading...', 'error');
-        return;
-      }
+      if (!window.jspdf) { showToast('PDF library still loading...', 'error'); return; }
 
-      const isBarOrder = order.department === 'Bar' || order.items.every(i => i.department === 'Bar');
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
 
       doc.setFillColor(11, 25, 44);
-      doc.rect(0, 0, 210, 30, 'F');
+      doc.rect(0, 0, 210, 34, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(14);
-      doc.text(`${outlet.name}${isBarOrder ? ' — Bar' : ''}`, 14, 12);
+      doc.setFontSize(15);
+      doc.text(orderData.outletName, 14, 15);
       doc.setFontSize(10);
-      doc.text(`Date: ${order.date}  |  Purchaser: ${order.purchaserName || 'Staff'}`, 14, 21);
+      doc.text(`Purchase Order List  |  Date: ${orderData.date}  |  Purchaser: ${orderData.purchaserName}`, 14, 24);
+
+      const rows = orderData.items.map((it, idx) => [
+        idx + 1,
+        it.name,
+        `${it.qty} ${it.unit}`
+      ]);
 
       doc.autoTable({
-        startY: 36,
-        head: [['No.', 'Product Name', 'Quantity']],
-        body: order.items.map((it, idx) => {
-          const qty = it.status === 'submitted' ? (it.boughtQty ?? it.reqQty) : it.reqQty;
-          const unit = it.status === 'submitted' ? (it.boughtUnit || it.reqUnit) : it.reqUnit;
-          return [idx + 1, it.name, `${qty} ${unit}`];
-        }),
-        headStyles: { fillColor: [11, 25, 44] },
+        startY: 42,
+        head: [['#', 'Item Name', 'Quantity']],
+        body: rows,
+        headStyles: { fillColor: [11, 25, 44], textColor: 255 },
         styles: { fontSize: 10 }
       });
 
-      const fileName = `CR-Order-${order.date}.pdf`;
-      const pdfBlob = doc.output('blob');
-      const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
-      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        try {
-          await navigator.share({ files: [pdfFile], title: fileName });
-          return;
-        } catch (err) {}
-      }
-      doc.save(fileName);
-      showToast(`PDF saved (${fileName})`);
+      doc.save(`${orderData.outletName.replace(/\s+/g, '_')}_Order_${orderData.date}.pdf`);
+      showToast('Clean Purchase Order PDF exported');
     }
 
     // -------------------------------------------------------------------------
-    // SETTINGS ACCORDION DROPDOWNS
+    // SETTINGS & CURRENCY
     // -------------------------------------------------------------------------
     function toggleSettingAccordion(panelId) {
       const panel = document.getElementById(panelId);
-      const icon = document.getElementById('icon-' + panelId);
+      const icon = document.getElementById(`icon-${panelId}`);
       const isHidden = panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !isHidden);
-      if (icon) {
-        icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-      }
+      if (icon) icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
     }
 
     function renderSettingsView() {
-      const list = document.getElementById('settings-outlets-list');
-      list.innerHTML = state.outlets.map(o => `
-        <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">${escapeHtmlText(o.name)}</span>
-      `).join('');
-    }
+      const privileged = isPrivilegedAdmin();
+      document.getElementById('settings-catalog-group').classList.toggle('hidden', !hasPermission('catalogManager'));
+      document.getElementById('settings-outlet-group').classList.toggle('hidden', !privileged);
+      document.getElementById('settings-backup-group').classList.toggle('hidden', !privileged);
+      document.getElementById('settings-firestore-group').classList.toggle('hidden', !privileged);
 
-    function handleCreateOutlet(e) {
-      e.preventDefault();
-      if (!isPrivilegedAdmin()) return;
-      const name = document.getElementById('new-outlet-name').value.trim();
-      const location = document.getElementById('new-outlet-loc').value.trim() || 'Maldives';
-      if (!name) return;
-
-      const newOutlet = { id: 'outlet-' + Date.now(), name, location };
-      state.outlets.push(newOutlet);
-      state.activeOutletId = newOutlet.id;
-      saveState();
-      e.target.reset();
-      populateOutletDropdowns();
-      renderSettingsView();
-      showToast(`Outlet "${name}" created`);
+      if (privileged) {
+        const outletsList = document.getElementById('settings-outlets-list');
+        outletsList.innerHTML = state.outlets.map(o => `
+          <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            ${escapeHtmlText(o.name)}
+          </span>
+        `).join('');
+      }
     }
 
     function changeCurrency(curr) {
@@ -3421,184 +3755,265 @@
       showToast(`Currency updated to ${curr}`);
     }
 
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `CR-Coffee-Residence-Backup-${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON backup exported');
-    }
-
-    function importBackupJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        try {
-          const imported = JSON.parse(ev.target.result);
-          if (imported.outlets && imported.users && imported.orders) {
-            state = { ...state, ...imported };
-            saveState();
-            enterAppShell();
-            showToast('Backup restored');
-          }
-        } catch {
-          showToast('Invalid JSON file', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function confirmFactoryReset() {
-      openModal(
-        'Factory Reset Data?',
-        'Reset all outlets, purchase orders, and custom items back to default?',
-        `
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
-          <button type="button" onclick="executeFactoryReset()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Reset</button>
-        `
-      );
-    }
-
-    function executeFactoryReset() {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(PENDING_PURGE_FLAG);
-      location.reload();
-    }
-
-    // -------------------------------------------------------------------------
-    // ADMIN CONTROL CENTER (EDITABLE PRODUCT NAMES, PHOTOS, CATEGORIES, EXCEL)
-    // -------------------------------------------------------------------------
-    function populateAdminCategoryDropdown() {
-      const dept = document.getElementById('new-item-dept')?.value || 'Kitchen';
-      const select = document.getElementById('new-item-category');
-      if (!select) return;
-
-      const deptCats = new Set(
-        state.catalog.filter(i => (i.department || 'Kitchen') === dept).map(i => i.category)
-      );
-      (state.customCategories || []).forEach(c => {
-        if (c.department === dept) deptCats.add(c.name);
-      });
-
-      const list = [...deptCats];
-      if (!list.length) list.push(dept === 'Bar' ? 'Can items' : 'Vegetable & Fruits');
-      select.innerHTML = list.map(c => `<option value="${escapeHtmlAttr(c)}">${escapeHtmlText(c)}</option>`).join('');
-    }
-
-    function openCreateCategoryModal() {
-      const currentDept = document.getElementById('new-item-dept')?.value || 'Kitchen';
-      openModal(
-        'Create New Product Category',
-        `
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold mb-1">Department</label>
-              <select id="modal-cat-dept" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
-                <option value="Kitchen" ${currentDept === 'Kitchen' ? 'selected' : ''}>Kitchen</option>
-                <option value="Bar" ${currentDept === 'Bar' ? 'selected' : ''}>Bar</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">New Category Name</label>
-              <input type="text" id="modal-cat-name" placeholder="e.g. Syrups & Purees, Seafood..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs" />
-            </div>
-          </div>
-        `,
-        `
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
-          <button type="button" onclick="saveNewCategoryFromModal()" class="px-4 py-2 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-bold">Create Category</button>
-        `
-      );
-    }
-
-    function saveNewCategoryFromModal() {
-      const dept = document.getElementById('modal-cat-dept').value;
-      const name = document.getElementById('modal-cat-name').value.trim();
+    function handleCreateOutlet(e) {
+      e.preventDefault();
+      if (!isPrivilegedAdmin()) return;
+      const name = document.getElementById('new-outlet-name').value.trim();
+      const loc = document.getElementById('new-outlet-loc').value.trim() || 'Maldives';
       if (!name) return;
 
-      if (!state.customCategories.some(c => c.department === dept && c.name.toLowerCase() === name.toLowerCase())) {
-        state.customCategories.push({ department: dept, name });
-      }
+      const newOutlet = { id: 'outlet-' + Date.now(), name, location: loc };
+      state.outlets.push(newOutlet);
+      state.activeOutletId = newOutlet.id;
       saveState();
-      const deptSel = document.getElementById('new-item-dept');
-      if (deptSel) deptSel.value = dept;
-      populateAdminCategoryDropdown();
-      const catSel = document.getElementById('new-item-category');
-      if (catSel) catSel.value = name;
-      closeModal();
-      showToast(`Category "${name}" added to ${dept}`);
+      e.target.reset();
+      populateOutletDropdowns();
+      renderSettingsView();
+      showToast(`Outlet "${name}" created`);
     }
 
-    async function previewNewItemPhotoName(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      document.getElementById('new-item-photo-label').textContent = file.name.slice(0, 10);
-      pendingNewItemPhotoData = await compressImageDataUrl(file, 480, 0.72);
-    }
-
+    // -------------------------------------------------------------------------
+    // ADMIN PANEL: USER-BASED PERMISSIONS + STAFF APPROVALS & CREDENTIALS
+    // -------------------------------------------------------------------------
     function renderAdminView() {
+      if (!canAccessAdminPanel()) {
+        navigateTo('dashboard');
+        return;
+      }
+
+      const isSuperAdmin = state.currentUser?.role === 'Super Admin';
+      const permCard = document.getElementById('super-admin-permissions-card');
+      if (permCard) {
+        permCard.classList.toggle('hidden', !isSuperAdmin);
+        if (isSuperAdmin) {
+          renderUserPermissionsManager();
+        }
+      }
+
       const tbody = document.getElementById('admin-users-tbody');
       tbody.innerHTML = state.users.map(u => {
-        const outletName = state.outlets.find(o => o.id === u.outletId)?.name || 'All Outlets';
+        const outlet = state.outlets.find(o => o.id === u.outletId)?.name || 'All Outlets';
         const isPending = u.status === 'pending';
-        const deptDisplay = (u.role === 'Super Admin' || u.role === 'Admin' || u.role === 'Supply Buyer' || u.department === 'All')
-          ? 'Kitchen & Bar'
-          : (u.department || 'Kitchen');
+        const isTargetSuper = u.role === 'Super Admin';
+        const canModifyRow = isSuperAdmin || !isTargetSuper;
 
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50">
-            <td class="px-3.5 py-2.5 font-bold">${escapeHtmlText(u.name)}</td>
-            <td class="px-3.5 py-2.5 font-semibold">${escapeHtmlText(u.phone || '—')}</td>
-            <td class="px-3.5 py-2.5 font-mono text-sky-600 dark:text-sky-300 font-bold">${escapeHtmlText(u.password)}</td>
-            <td class="px-3.5 py-2.5 text-[11px]">${escapeHtmlText(outletName)}</td>
-            <td class="px-3.5 py-2.5 font-semibold text-emerald-600 dark:text-emerald-400">${escapeHtmlText(deptDisplay)}</td>
-            <td class="px-3.5 py-2.5 font-semibold">${escapeHtmlText(u.role)}</td>
-            <td class="px-3.5 py-2.5">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPending ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'}">${u.status.toUpperCase()}</span>
+            <td class="px-3.5 py-3 font-bold">${escapeHtmlText(u.name)}</td>
+            <td class="px-3.5 py-3 font-semibold text-slate-600 dark:text-slate-300">${escapeHtmlText(u.phone || '—')}</td>
+            <td class="px-3.5 py-3 font-mono text-[11px]">
+              ${canModifyRow ? `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${escapeHtmlText(u.password)}</span>` : `<span class="text-slate-400">••••••••</span>`}
             </td>
-            <td class="px-3.5 py-2.5 text-right whitespace-nowrap space-x-1">
-              ${isPending && state.currentUser.role === 'Admin' ? `<button type="button" onclick="approveUser('${escapeHtmlAttr(u.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Approve</button>` : ''}
-              <button type="button" onclick="openEditUserModal('${escapeHtmlAttr(u.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-[11px] font-bold">Edit</button>
-              ${u.role !== 'Super Admin' ? `<button type="button" onclick="deleteUser('${escapeHtmlAttr(u.id)}')" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-500 text-[11px] font-bold">Del</button>` : ''}
+            <td class="px-3.5 py-3 text-[11px]">${escapeHtmlText(outlet)}</td>
+            <td class="px-3.5 py-3 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">${u.department === 'All' ? 'Kitchen & Bar' : escapeHtmlText(u.department || 'Kitchen')}</td>
+            <td class="px-3.5 py-3 font-bold text-sky-600 dark:text-sky-300">${escapeHtmlText(u.role)}</td>
+            <td class="px-3.5 py-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${isPending ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'}">${u.status}</span>
+            </td>
+            <td class="px-3.5 py-3 text-right space-x-1 whitespace-nowrap">
+              ${isPending ? `<button type="button" onclick="approveUser('${u.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Approve</button>` : ''}
+              ${isSuperAdmin && !isTargetSuper ? `<button type="button" onclick="focusUserInPermissionsManager('${u.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">Permissions</button>` : ''}
+              ${canModifyRow ? `<button type="button" onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[11px] font-bold">Edit</button>` : ''}
+              ${canModifyRow && u.id !== state.currentUser.id && !isTargetSuper ? `<button type="button" onclick="deleteUserAccount('${u.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-500 text-[11px] font-bold">Remove</button>` : ''}
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    function approveUser(userId) {
-      if (state.currentUser.role !== 'Admin') {
-        showToast('Only Admin can approve new staff accounts.', 'error');
-        return;
+    function filterPermissionUserDropdown(query) {
+      state.permissionUserSearch = (query || '').trim().toLowerCase();
+      renderUserPermissionsManager();
+    }
+
+    function selectPermissionUser(userId) {
+      state.selectedPermissionUserId = userId;
+      renderUserPermissionsManager();
+    }
+
+    function focusUserInPermissionsManager(userId) {
+      state.selectedPermissionUserId = userId;
+      state.permissionUserSearch = '';
+      const searchInput = document.getElementById('perm-user-search');
+      if (searchInput) searchInput.value = '';
+      renderUserPermissionsManager();
+      const card = document.getElementById('super-admin-permissions-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderUserPermissionsManager() {
+      const selectEl = document.getElementById('perm-user-select');
+      const bannerEl = document.getElementById('perm-selected-user-banner');
+      const gridEl = document.getElementById('user-permissions-grid');
+      if (!selectEl || !bannerEl || !gridEl) return;
+
+      ensureAllUserPermissions();
+      const query = (state.permissionUserSearch || '').toLowerCase();
+      let filteredUsers = state.users.filter(u =>
+        !query ||
+        u.name.toLowerCase().includes(query) ||
+        (u.phone && u.phone.toLowerCase().includes(query)) ||
+        (u.role && u.role.toLowerCase().includes(query))
+      );
+
+      if (filteredUsers.length === 0) {
+        filteredUsers = [...state.users];
       }
+
+      if (!state.selectedPermissionUserId || !filteredUsers.some(u => u.id === state.selectedPermissionUserId)) {
+        const firstNonSuper = filteredUsers.find(u => u.role !== 'Super Admin') || filteredUsers[0];
+        state.selectedPermissionUserId = firstNonSuper ? firstNonSuper.id : null;
+      }
+
+      selectEl.innerHTML = filteredUsers.map(u => {
+        const outlet = state.outlets.find(o => o.id === u.outletId)?.name || 'All Outlets';
+        return `<option value="${u.id}" ${u.id === state.selectedPermissionUserId ? 'selected' : ''}>${escapeHtmlText(u.name)} — ${escapeHtmlText(u.role)} (${escapeHtmlText(outlet)})</option>`;
+      }).join('');
+
+      const targetUser = state.users.find(u => u.id === state.selectedPermissionUserId);
+      if (!targetUser) return;
+
+      const isTargetSuper = targetUser.role === 'Super Admin';
+      const perms = getUserEffectivePermissions(targetUser);
+      const outletName = state.outlets.find(o => o.id === targetUser.outletId)?.name || 'All Outlets';
+      const activeCount = Object.values(perms).filter(Boolean).length;
+
+      bannerEl.innerHTML = `
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#0B192C] dark:bg-slate-300 text-white dark:text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">
+            ${escapeHtmlText(targetUser.name.charAt(0).toUpperCase())}
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
+              ${escapeHtmlText(targetUser.name)}
+              <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-600 dark:text-sky-300">${escapeHtmlText(targetUser.role)}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 truncate">
+              Phone: <strong>${escapeHtmlText(targetUser.phone || '—')}</strong> • Outlet: <strong>${escapeHtmlText(outletName)}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          ${isTargetSuper
+            ? `<span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-extrabold">Master Super Admin (All Enabled)</span>`
+            : `<span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">${activeCount} / ${PERMISSION_DEFINITIONS.length} Active</span>`
+          }
+        </div>
+      `;
+
+      gridEl.innerHTML = PERMISSION_DEFINITIONS.map(def => {
+        const enabled = isTargetSuper ? true : Boolean(perms[def.key]);
+        return `
+          <label class="p-3.5 rounded-2xl border transition cursor-pointer flex items-start justify-between gap-3 ${
+            enabled
+              ? 'bg-emerald-500/[0.06] border-emerald-500/40 dark:bg-emerald-500/10'
+              : 'bg-slate-50/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'
+          } ${isTargetSuper ? 'opacity-80 cursor-not-allowed' : ''}">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[9px] font-extrabold uppercase tracking-wider">${escapeHtmlText(def.module)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase ${enabled ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">
+                  ${enabled ? 'Allowed' : 'Blocked'}
+                </span>
+              </div>
+              <div class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">${escapeHtmlText(def.label)}</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${escapeHtmlText(def.description)}</p>
+            </div>
+            <input type="checkbox"
+              ${enabled ? 'checked' : ''}
+              ${isTargetSuper ? 'disabled' : ''}
+              onchange="toggleSelectedUserPermission('${escapeHtmlAttr(def.key)}', this.checked)"
+              class="mt-1 w-5 h-5 rounded-lg accent-emerald-600 cursor-pointer shrink-0" />
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleSelectedUserPermission(permKey, isChecked) {
+      if (state.currentUser?.role !== 'Super Admin') return;
+      const targetUser = state.users.find(u => u.id === state.selectedPermissionUserId);
+      if (!targetUser || targetUser.role === 'Super Admin') return;
+
+      const current = getUserEffectivePermissions(targetUser);
+      state.userPermissions[targetUser.id] = {
+        ...current,
+        [permKey]: Boolean(isChecked)
+      };
+
+      if (state.currentUser.id === targetUser.id) {
+        syncShellAccessControls();
+      }
+      renderUserPermissionsManager();
+    }
+
+    function applyUserPermissionPreset(mode) {
+      if (state.currentUser?.role !== 'Super Admin') return;
+      const targetUser = state.users.find(u => u.id === state.selectedPermissionUserId);
+      if (!targetUser || targetUser.role === 'Super Admin') return;
+
+      if (mode === 'all') {
+        state.userPermissions[targetUser.id] = {
+          orderCancel: true,
+          purchaseKitchen: true,
+          purchaseBar: true,
+          supplyBuying: true,
+          catalogManager: true,
+          userApproval: true
+        };
+      } else if (mode === 'none') {
+        state.userPermissions[targetUser.id] = {
+          orderCancel: false,
+          purchaseKitchen: false,
+          purchaseBar: false,
+          supplyBuying: false,
+          catalogManager: false,
+          userApproval: false
+        };
+      } else {
+        state.userPermissions[targetUser.id] = getDefaultPermissionsForUser(targetUser);
+      }
+
+      renderUserPermissionsManager();
+      showToast(`Applied "${mode}" preset for ${targetUser.name}`);
+    }
+
+    function saveSelectedUserPermissions() {
+      if (state.currentUser?.role !== 'Super Admin') return;
+      const targetUser = state.users.find(u => u.id === state.selectedPermissionUserId);
+      if (!targetUser) return;
+
+      saveState();
+      syncShellAccessControls();
+      updateAdminNotificationBadges();
+      showToast(`Permissions saved for ${targetUser.name}`);
+    }
+
+    function approveUser(userId) {
+      if (!canAccessAdminPanel()) return;
       const user = state.users.find(u => u.id === userId);
       if (!user) return;
       user.status = 'approved';
+      if (!state.userPermissions[user.id]) {
+        state.userPermissions[user.id] = getDefaultPermissionsForUser(user);
+      }
       saveState();
       updateAdminNotificationBadges();
       renderAdminView();
-      showToast(`${user.name} approved!`);
-    }
-
-    function deleteUser(userId) {
-      if (!isPrivilegedAdmin()) return;
-      state.users = state.users.filter(u => u.id !== userId);
-      saveState();
-      updateAdminNotificationBadges();
-      renderAdminView();
-      showToast('Staff removed');
+      showToast(`Approved ${user.name}`);
     }
 
     function openEditUserModal(userId) {
       const user = state.users.find(u => u.id === userId);
       if (!user) return;
-      const isSuperTarget = user.role === 'Super Admin';
+      const isSuperAdmin = state.currentUser?.role === 'Super Admin';
+      if (!isSuperAdmin && user.role === 'Super Admin') return;
+
+      const roleOptions = isSuperAdmin
+        ? ['Super Admin', 'Admin', 'Purchaser', 'Supply Buyer']
+        : ['Admin', 'Purchaser', 'Supply Buyer'];
+
       openModal(
-        `Edit Staff: ${escapeHtmlText(user.name)}`,
+        `Edit Staff: ${user.name}`,
         `
           <div class="space-y-3">
             <div>
@@ -3616,21 +4031,21 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-bold mb-1">Role</label>
-                <select id="edit-u-role" ${isSuperTarget ? 'disabled' : ''} class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs">
-                  ${['Purchaser', 'Supply Buyer', 'Admin', 'Super Admin'].map(r => `<option value="${r}" ${r === user.role ? 'selected' : ''}>${r}</option>`).join('')}
+                <select id="edit-u-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs">
+                  ${roleOptions.map(r => `<option value="${r}" ${r === user.role ? 'selected' : ''}>${r}</option>`).join('')}
                 </select>
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">Department</label>
                 <select id="edit-u-dept" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs">
-                  <option value="Kitchen" ${user.department === 'Kitchen' ? 'selected' : ''}>Kitchen</option>
+                  <option value="Kitchen" ${(user.department || 'Kitchen') === 'Kitchen' ? 'selected' : ''}>Kitchen</option>
                   <option value="Bar" ${user.department === 'Bar' ? 'selected' : ''}>Bar</option>
                   <option value="All" ${user.department === 'All' ? 'selected' : ''}>Kitchen &amp; Bar</option>
                 </select>
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold mb-1">Outlet</label>
+              <label class="block text-xs font-bold mb-1">Assigned Outlet</label>
               <select id="edit-u-outlet" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs">
                 ${state.outlets.map(o => `<option value="${o.id}" ${o.id === user.outletId ? 'selected' : ''}>${escapeHtmlText(o.name)}</option>`).join('')}
               </select>
@@ -3639,7 +4054,7 @@
         `,
         `
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
-          <button type="button" onclick="saveEditedUser('${escapeHtmlAttr(user.id)}')" class="px-4 py-2 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-bold">Save</button>
+          <button type="button" onclick="saveEditedUser('${user.id}')" class="px-4 py-2 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-bold">Save Changes</button>
         `
       );
     }
@@ -3647,23 +4062,115 @@
     function saveEditedUser(userId) {
       const user = state.users.find(u => u.id === userId);
       if (!user) return;
-      user.name = document.getElementById('edit-u-name').value.trim();
-      user.phone = document.getElementById('edit-u-phone').value.trim();
-      user.password = document.getElementById('edit-u-pass').value;
+      user.name = document.getElementById('edit-u-name').value.trim() || user.name;
+      user.phone = document.getElementById('edit-u-phone').value.trim() || user.phone;
+      user.password = document.getElementById('edit-u-pass').value || user.password;
       user.role = document.getElementById('edit-u-role').value;
-      user.department = (user.role === 'Admin' || user.role === 'Super Admin' || user.role === 'Supply Buyer')
-        ? 'All'
-        : document.getElementById('edit-u-dept').value;
+      user.department = (user.role === 'Super Admin' || user.role === 'Admin') ? 'All' : document.getElementById('edit-u-dept').value;
       user.outletId = document.getElementById('edit-u-outlet').value;
+
+      if (!state.userPermissions[user.id]) {
+        state.userPermissions[user.id] = getDefaultPermissionsForUser(user);
+      }
+      if (state.currentUser.id === user.id) {
+        state.currentUser = user;
+        syncShellAccessControls();
+      }
       saveState();
       closeModal();
       renderAdminView();
-      showToast('Staff updated');
+      showToast('Staff account updated');
+    }
+
+    function deleteUserAccount(userId) {
+      if (!canAccessAdminPanel()) return;
+      const target = state.users.find(u => u.id === userId);
+      if (!target || target.role === 'Super Admin') return;
+      state.users = state.users.filter(u => u.id !== userId);
+      if (state.userPermissions) delete state.userPermissions[userId];
+      if (state.selectedPermissionUserId === userId) state.selectedPermissionUserId = null;
+      saveState();
+      updateAdminNotificationBadges();
+      renderAdminView();
+      showToast('Staff account removed');
+    }
+
+    // -------------------------------------------------------------------------
+    // CATALOG ITEMS, CUSTOM CATEGORIES, PRODUCT NAME EDITING, PHOTOS & EXCEL
+    // -------------------------------------------------------------------------
+    function populateAdminCategoryDropdown() {
+      const dept = document.getElementById('new-item-dept')?.value || 'Kitchen';
+      const sel = document.getElementById('new-item-category');
+      if (!sel) return;
+
+      const existingCats = state.catalog
+        .filter(i => (i.department || 'Kitchen') === dept)
+        .map(i => i.category);
+      const customCats = (state.customCategories || [])
+        .filter(c => c.department === dept)
+        .map(c => c.name);
+
+      const allCats = [...new Set([...existingCats, ...customCats])];
+      if (allCats.length === 0) allCats.push(dept === 'Bar' ? 'Other Goods' : 'Vegetable & Fruits');
+
+      sel.innerHTML = allCats.map(c => `<option value="${escapeHtmlAttr(c)}">${escapeHtmlText(c)}</option>`).join('');
+    }
+
+    function openCreateCategoryModal() {
+      const currentDept = document.getElementById('new-item-dept')?.value || 'Kitchen';
+      openModal(
+        'Create New Product Category',
+        `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Department</label>
+              <select id="modal-new-cat-dept" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
+                <option value="Kitchen" ${currentDept === 'Kitchen' ? 'selected' : ''}>Kitchen</option>
+                <option value="Bar" ${currentDept === 'Bar' ? 'selected' : ''}>Bar</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Category Name</label>
+              <input type="text" id="modal-new-cat-name" placeholder="e.g. Bakery, Syrups, Frozen Seafood" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs" />
+            </div>
+          </div>
+        `,
+        `
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="saveNewCustomCategory()" class="px-4 py-2 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-bold">Create Category</button>
+        `
+      );
+    }
+
+    function saveNewCustomCategory() {
+      const dept = document.getElementById('modal-new-cat-dept').value;
+      const name = document.getElementById('modal-new-cat-name').value.trim();
+      if (!name) return;
+
+      if (!Array.isArray(state.customCategories)) state.customCategories = [];
+      if (!state.customCategories.some(c => c.department === dept && c.name.toLowerCase() === name.toLowerCase())) {
+        state.customCategories.push({ department: dept, name });
+      }
+      saveState();
+      const deptSel = document.getElementById('new-item-dept');
+      if (deptSel) deptSel.value = dept;
+      populateAdminCategoryDropdown();
+      const catSel = document.getElementById('new-item-category');
+      if (catSel) catSel.value = name;
+      closeModal();
+      showToast(`Category "${name}" added under ${dept}`);
+    }
+
+    async function previewNewItemPhotoName(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('new-item-photo-label').textContent = file.name.slice(0, 10);
+      pendingNewItemPhotoData = await compressImageDataUrl(file, 480, 0.72);
     }
 
     function handleAddCatalogItem(e) {
       e.preventDefault();
-      if (!isPrivilegedAdmin()) return;
+      if (!hasPermission('catalogManager')) return;
       const name = document.getElementById('new-item-name').value.trim();
       const department = document.getElementById('new-item-dept').value;
       const category = document.getElementById('new-item-category').value;
@@ -3673,8 +4180,8 @@
       state.catalog.unshift({
         id: 'item-' + Date.now(),
         name,
-        category,
         department,
+        category,
         defaultUnit,
         emoji: department === 'Bar' ? '🍹' : '📦',
         photoUrl: pendingNewItemPhotoData || ''
@@ -3683,58 +4190,119 @@
       document.getElementById('new-item-photo-label').textContent = '+ Photo';
       saveState();
       e.target.reset();
-      document.getElementById('new-item-dept').value = department;
       populateAdminCategoryDropdown();
       renderAdminPhotoManager();
-      showToast(`"${name}" added to ${department}`);
+      showToast(`Added "${name}" to ${department} catalog`);
     }
 
     function updateCatalogItemName(itemId, newName) {
-      if (!isPrivilegedAdmin()) return;
-      const trimmed = newName.trim();
+      if (!hasPermission('catalogManager')) return;
+      const trimmed = String(newName || '').trim();
+      if (!trimmed) return;
       const item = state.catalog.find(i => i.id === itemId);
-      if (!item || !trimmed || item.name === trimmed) return;
+      if (!item || item.name === trimmed) return;
       item.name = trimmed;
       saveState();
-      showToast(`Product renamed to "${trimmed}"`);
+      showToast(`Renamed item to "${trimmed}"`);
+    }
+
+    function updateCatalogItemCategory(itemId, newCategory) {
+      if (!hasPermission('catalogManager')) return;
+      const item = state.catalog.find(i => i.id === itemId);
+      if (!item || !newCategory) return;
+      item.category = newCategory;
+      saveState();
+      showToast(`Updated category to "${newCategory}"`);
+    }
+
+    function confirmDeleteCatalogItem(itemId) {
+      if (!hasPermission('catalogManager')) return;
+      const item = state.catalog.find(i => i.id === itemId);
+      if (!item) return;
+
+      openModal(
+        'Remove Product from Catalog',
+        `<p>Are you sure you want to permanently remove <strong>${escapeHtmlText(item.name)}</strong> (${escapeHtmlText(item.department || 'Kitchen')} • ${escapeHtmlText(item.category)}) from the catalog?</p>`,
+        `
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="deleteCatalogItem('${escapeHtmlAttr(itemId)}')" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Delete Item</button>
+        `
+      );
+    }
+
+    function deleteCatalogItem(itemId) {
+      if (!hasPermission('catalogManager')) return;
+      state.catalog = state.catalog.filter(i => i.id !== itemId);
+      delete state.draftQtys[itemId];
+      delete state.draftUnits[itemId];
+      saveState();
+      closeModal();
+      renderAdminPhotoManager();
+      showToast('Item removed from catalog');
     }
 
     function renderAdminPhotoManager() {
       const q = (document.getElementById('admin-photo-search')?.value || '').trim().toLowerCase();
-      const deptF = document.getElementById('admin-dept-filter')?.value || 'All';
+      const deptFilter = document.getElementById('admin-dept-filter')?.value || 'All';
+
       const items = state.catalog.filter(i => {
-        const matchDept = deptF === 'All' || (i.department || 'Kitchen') === deptF;
-        const matchQ = !q || i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q);
-        return matchDept && matchQ;
+        const dept = i.department || 'Kitchen';
+        if (deptFilter !== 'All' && dept !== deptFilter) return false;
+        if (q && !i.name.toLowerCase().includes(q) && !i.category.toLowerCase().includes(q)) return false;
+        return true;
       });
-      document.getElementById('admin-catalog-total').textContent = `${items.length} items`;
+
+      const totalBadge = document.getElementById('admin-catalog-total');
+      if (totalBadge) totalBadge.textContent = `${items.length} items`;
+
+      const kitchenCats = [...new Set([
+        ...state.catalog.filter(i => (i.department || 'Kitchen') === 'Kitchen').map(i => i.category),
+        ...(state.customCategories || []).filter(c => c.department === 'Kitchen').map(c => c.name)
+      ])];
+      const barCats = [...new Set([
+        ...state.catalog.filter(i => i.department === 'Bar').map(i => i.category),
+        ...(state.customCategories || []).filter(c => c.department === 'Bar').map(c => c.name)
+      ])];
 
       const grid = document.getElementById('admin-photo-grid');
-      grid.innerHTML = items.map(item => `
-        <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            ${item.photoUrl
-              ? `<img src="${item.photoUrl}" class="w-12 h-12 rounded-xl object-cover border border-slate-300 dark:border-slate-700 shrink-0" />`
-              : `<div class="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-2xl shrink-0">${item.emoji}</div>`
-            }
-            <div class="min-w-0 flex-1 space-y-1">
-              <input type="text" data-item-id="${escapeHtmlAttr(item.id)}" value="${escapeHtmlAttr(item.name)}" onchange="updateCatalogItemName('${escapeHtmlAttr(item.id)}', this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-sky-500" />
-              <div class="text-[10px] text-slate-400 truncate">${escapeHtmlText(item.department || 'Kitchen')} • ${escapeHtmlText(item.category)} • ${escapeHtmlText(item.defaultUnit)}</div>
+      if (!grid) return;
+      grid.innerHTML = items.map(item => {
+        const dept = item.department || 'Kitchen';
+        const deptCats = dept === 'Bar' ? barCats : kitchenCats;
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                ${item.photoUrl
+                  ? `<img src="${item.photoUrl}" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-300 dark:border-slate-700" />`
+                  : `<span class="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-xl shrink-0">${item.emoji}</span>`}
+                <div class="min-w-0 flex-1">
+                  <input type="text" data-item-id="${escapeHtmlAttr(item.id)}" value="${escapeHtmlAttr(item.name)}" onchange="updateCatalogItemName('${escapeHtmlAttr(item.id)}', this.value)" title="Edit Product Name" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-sky-500" />
+                  <div class="flex items-center gap-1 mt-1">
+                    <span class="text-[10px] font-bold ${dept === 'Bar' ? 'text-purple-500' : 'text-sky-500'} shrink-0">${escapeHtmlText(dept)} •</span>
+                    <select onchange="updateCatalogItemCategory('${escapeHtmlAttr(item.id)}', this.value)" class="w-full bg-transparent text-[10px] font-semibold text-slate-500 dark:text-slate-400 outline-none truncate">
+                      ${deptCats.map(c => `<option value="${escapeHtmlAttr(c)}" ${c === item.category ? 'selected' : ''}>${escapeHtmlText(c)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="confirmDeleteCatalogItem('${escapeHtmlAttr(item.id)}')" title="Remove Item" class="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-500 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-800">
+              ${item.photoUrl ? `<button type="button" onclick="removeItemPhoto('${escapeHtmlAttr(item.id)}')" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-500 text-[10px] font-bold">Del Photo</button>` : ''}
+              <label class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[10px] font-bold cursor-pointer">
+                Upload Photo
+                <input type="file" accept="image/*" onchange="uploadItemPhoto('${escapeHtmlAttr(item.id)}', event)" class="hidden" />
+              </label>
             </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <label class="px-2 py-1.5 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-[10px] font-bold cursor-pointer">
-              Photo
-              <input type="file" accept="image/*" onchange="uploadCatalogItemPhoto('${escapeHtmlAttr(item.id)}', event)" class="hidden" />
-            </label>
-            ${item.photoUrl ? `<button type="button" onclick="removeCatalogItemPhoto('${escapeHtmlAttr(item.id)}')" title="Remove Photo" class="px-2 py-1.5 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-bold">No Img</button>` : ''}
-            <button type="button" onclick="deleteCatalogItem('${escapeHtmlAttr(item.id)}')" title="Delete Product" class="px-2 py-1.5 rounded-xl bg-red-500/15 text-red-500 text-[10px] font-bold">Del</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    async function uploadCatalogItemPhoto(itemId, event) {
+    async function uploadItemPhoto(itemId, event) {
       const file = event.target.files[0];
       if (!file) return;
       const compressedData = await compressImageDataUrl(file, 480, 0.72);
@@ -3747,7 +4315,7 @@
       }
     }
 
-    function removeCatalogItemPhoto(itemId) {
+    function removeItemPhoto(itemId) {
       const item = state.catalog.find(i => i.id === itemId);
       if (item) {
         item.photoUrl = '';
@@ -3757,88 +4325,131 @@
       }
     }
 
-    function deleteCatalogItem(itemId) {
-      if (!isPrivilegedAdmin()) return;
-      state.catalog = state.catalog.filter(i => i.id !== itemId);
-      saveState();
-      renderAdminPhotoManager();
-      showToast('Item deleted from catalog');
-    }
-
-    // -------------------------------------------------------------------------
-    // EXCEL IMPORT / EXPORT / DEMO TEMPLATE
-    // -------------------------------------------------------------------------
     function downloadDemoExcel() {
-      if (typeof XLSX === 'undefined') return showToast('Excel library loading...', 'error');
+      if (!window.XLSX) return;
       const rows = [
-        { Item_Name: 'Onion', Department: 'Kitchen', Category: 'Vegetable & Fruits', Unit: 'kg', Emoji: '🧅' },
-        { Item_Name: 'Coke', Department: 'Bar', Category: 'Can items', Unit: 'pcs', Emoji: '🥤' }
+        { ItemName: 'Fresh Salmon Fillet', Department: 'Kitchen', Category: 'Meat / Fish / Seafood Frozen', DefaultUnit: 'kg' },
+        { ItemName: 'Passion Fruit Syrup', Department: 'Bar', Category: 'Other Goods', DefaultUnit: 'ltr' },
+        { ItemName: 'Arborio Risotto Rice', Department: 'Kitchen', Category: 'Dried Goods', DefaultUnit: 'kg' }
       ];
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Catalog');
-      XLSX.writeFile(wb, 'CR-Coffee-Residence-Demo.xlsx');
-      showToast('Demo Excel downloaded');
+      XLSX.utils.book_append_sheet(wb, ws, 'DemoCatalog');
+      XLSX.writeFile(wb, 'CR_Coffee_Residence_Demo_Catalog.xlsx');
+      showToast('Demo Excel template downloaded');
     }
 
     function exportCatalogExcel() {
-      if (typeof XLSX === 'undefined') return showToast('Excel library loading...', 'error');
+      if (!window.XLSX) return;
       const rows = state.catalog.map(i => ({
-        Item_Name: i.name,
+        ItemName: i.name,
         Department: i.department || 'Kitchen',
         Category: i.category,
-        Unit: i.defaultUnit,
-        Emoji: i.emoji
+        DefaultUnit: i.defaultUnit
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Full_Catalog');
-      XLSX.writeFile(wb, `CR-Full-Catalog-${todayISO()}.xlsx`);
-      showToast('Catalog exported');
+      XLSX.utils.book_append_sheet(wb, ws, 'Catalog');
+      XLSX.writeFile(wb, `CR_Coffee_Residence_Catalog_${todayISO()}.xlsx`);
+      showToast('Catalog Excel exported');
     }
 
     function importCatalogExcel(event) {
       const file = event.target.files[0];
-      if (!file || typeof XLSX === 'undefined') return;
+      if (!file || !window.XLSX) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet);
-          let count = 0;
-          rows.forEach((r, idx) => {
-            const name = (r.Item_Name || r.Name || r.Product || '').toString().trim();
-            if (!name) return;
-            const deptRaw = (r.Department || 'Kitchen').toString().trim();
-            const department = deptRaw.toLowerCase() === 'bar' ? 'Bar' : 'Kitchen';
-            const category = (r.Category || (department === 'Bar' ? 'Can items' : 'Other Goods')).toString().trim();
-            const unitRaw = (r.Unit || 'kg').toString().trim().toLowerCase();
-            const unit = UNITS.includes(unitRaw) ? unitRaw : 'kg';
-            const emoji = (r.Emoji || (department === 'Bar' ? '🍹' : '📦')).toString().trim();
+      reader.onload = (ev) => {
+        const data = new Uint8Array(ev.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+        let importedCount = 0;
 
-            const existing = state.catalog.find(c => c.name.toLowerCase() === name.toLowerCase() && (c.department || 'Kitchen') === department);
-            if (existing) {
-              existing.category = category;
-              existing.defaultUnit = unit;
-            } else {
-              state.catalog.push({ id: `imp-${Date.now()}-${idx}`, name, department, category, defaultUnit: unit, emoji, photoUrl: '' });
-            }
-            count++;
-          });
-          saveState();
-          renderAdminPhotoManager();
-          showToast(`Imported ${count} items`);
-        } catch {
-          showToast('Failed to read Excel file', 'error');
-        }
+        rows.forEach((r, idx) => {
+          const name = (r.ItemName || r['Item Name'] || r.Name || '').toString().trim();
+          const deptRaw = (r.Department || 'Kitchen').toString().trim();
+          const department = deptRaw.toLowerCase() === 'bar' ? 'Bar' : 'Kitchen';
+          const category = (r.Category || 'Other Goods').toString().trim();
+          const unit = (r.DefaultUnit || r.Unit || 'kg').toString().trim().toLowerCase();
+          if (!name) return;
+
+          const existing = state.catalog.find(c => c.name.toLowerCase() === name.toLowerCase() && (c.department || 'Kitchen') === department);
+          if (existing) {
+            existing.category = category;
+            existing.defaultUnit = UNITS.includes(unit) ? unit : existing.defaultUnit;
+          } else {
+            state.catalog.push({
+              id: `imp-${Date.now()}-${idx}`,
+              name,
+              department,
+              category,
+              defaultUnit: UNITS.includes(unit) ? unit : 'kg',
+              emoji: department === 'Bar' ? '🍹' : '📦',
+              photoUrl: ''
+            });
+          }
+          importedCount++;
+        });
+
+        saveState();
+        populateAdminCategoryDropdown();
+        renderAdminPhotoManager();
+        showToast(`Imported ${importedCount} items from Excel`);
       };
       reader.readAsArrayBuffer(file);
     }
 
     // -------------------------------------------------------------------------
-    // REUSABLE MODAL & INIT
+    // BACKUP, RESTORE & MODAL HELPERS
     // -------------------------------------------------------------------------
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CR_Coffee_Residence_Backup_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exported');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = { ...state, ...parsed };
+          ensureAllUserPermissions();
+          saveState();
+          enterAppShell();
+          showToast('Backup restored successfully');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmFactoryReset() {
+      openModal(
+        'Factory Reset Data',
+        '<p>This will reset all outlets, purchase orders, custom items, and staff accounts back to default settings. Continue?</p>',
+        `
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="executeFactoryReset()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Reset Everything</button>
+        `
+      );
+    }
+
+    function executeFactoryReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PENDING_PURGE_FLAG);
+      localStorage.removeItem('cr_cloud_pending_purged_v1');
+      location.reload();
+    }
+
     function openModal(title, bodyHtml, footerHtml) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
@@ -3854,20 +4465,21 @@
       modal.classList.remove('flex');
     }
 
-    window.addEventListener('resize', () => {
-      if (state.activeView === 'dashboard') renderDashboard();
-    });
-
-    (function init() {
+    // -------------------------------------------------------------------------
+    // BOOTSTRAP
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyTheme();
       applyLanguage();
       populateRegisterOutlets();
+      handleRegRoleChange();
       initLiveFirestoreSync();
-      if (state.currentUser && state.currentUser.status === 'approved') {
+
+      if (state.currentUser) {
         enterAppShell();
       }
-    })();
+    });
   </script>
 </body>
 </html>
