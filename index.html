@@ -426,12 +426,6 @@
             <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
             <div id="kpi-period-label" class="text-[11px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5">Daily total • View MVR / Transfer / Card →</div>
           </button>
-            <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
-            <div id="kpi-period-label" class="text-[11px] text-slate-400 mt-0.5">Daily total</div>
-          </div>
-            <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
-            <div id="kpi-period-label" class="text-[11px] text-slate-400 mt-0.5">Daily total</div>
-          </div>
 
           <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between mb-1.5">
@@ -2472,7 +2466,7 @@
       state.activeView = view;
       closeDrawer();
 
-      ['dashboard', 'purchase', 'settings', 'catalog-manager', 'order-detail', payment-breakdown', 'admin', 'help'].forEach(v => {
+      ['dashboard', 'purchase', 'settings', 'catalog-manager', 'order-detail', 'payment-breakdown', 'admin', 'help'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== view);
       });
