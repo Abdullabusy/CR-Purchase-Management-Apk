@@ -3386,17 +3386,17 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-12 gap-1.5 sm:gap-2 items-end">
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-1.5 items-end">
                 <div class="col-span-2 sm:col-span-2">
-                  <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-0.5">Shop Name</label>
-                  <input type="text" ${!canFulfillSupply ? 'disabled' : ''} value="${escapeHtmlAttr(edit.shopName)}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'shopName', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-semibold outline-none disabled:opacity-60" />
+                  <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Shop Name</label>
+                  <input type="text" ${!canFulfillSupply ? 'disabled' : ''} value="${escapeHtmlAttr(edit.shopName)}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'shopName', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-1.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[10.5px] font-medium text-slate-400/95 dark:text-slate-500 drop-shadow-[0_1px_1px_rgba(100,116,139,0.25)] dark:drop-shadow-[0_1px_1px_rgba(0,0,0,0.75)] outline-none disabled:opacity-60" />
                 </div>
 
                 <div class="sm:col-span-3">
-                  <label class="block text-[9.5px] font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-0.5">Bought Qty</label>
+                  <label class="block text-[9px] font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-0.5">Bought Qty</label>
                   <div class="flex gap-1">
-                    <input type="number" min="0" step="any" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.boughtQty}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'boughtQty', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-1.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-bold outline-none disabled:opacity-60" />
-                    <select ${!canFulfillSupply ? 'disabled' : ''} onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'boughtUnit', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="px-1 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-bold outline-none disabled:opacity-60">
+                    <input type="number" min="0" step="any" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.boughtQty}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'boughtQty', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-1.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[10.5px] font-bold outline-none disabled:opacity-60" />
+                    <select ${!canFulfillSupply ? 'disabled' : ''} onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'boughtUnit', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="px-1 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[10.5px] font-bold outline-none disabled:opacity-60">
                       ${UNITS.map(u => `<option value="${u}" ${u === edit.boughtUnit ? 'selected' : ''}>${u}</option>`).join('')}
                     </select>
                   </div>
@@ -3404,28 +3404,28 @@
 
                 <div class="sm:col-span-2">
                   <div class="flex items-center justify-between gap-1 mb-0.5">
-                    <label class="text-[9.5px] font-bold uppercase text-emerald-600 dark:text-emerald-400 truncate">Net Price</label>
-                    <span id="rate-preview-${escapeHtmlAttr(line.lineId)}" class="text-[9.5px] font-bold text-sky-600 dark:text-sky-300 truncate">${netNum > 0 ? `@ ${formatMoney(unitRate)}/${edit.boughtUnit}` : ''}</span>
+                    <label class="text-[9px] font-bold uppercase text-emerald-600 dark:text-emerald-400 truncate">Net Price</label>
+                    <span id="rate-preview-${escapeHtmlAttr(line.lineId)}" class="text-[9px] font-bold text-sky-600 dark:text-sky-300 truncate">${netNum > 0 ? `@ ${formatMoney(unitRate)}/${edit.boughtUnit}` : ''}</span>
                   </div>
-                  <input type="number" min="0" step="any" placeholder="0.00" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.netPrice}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'netPrice', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-bold outline-none disabled:opacity-60" />
+                  <input type="number" min="0" step="any" placeholder="0.00" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.netPrice}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'netPrice', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-1.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[10.5px] font-bold outline-none disabled:opacity-60" />
                 </div>
 
                ${canFulfillSupply ? `
                   <div class="col-span-2 sm:col-span-5 flex items-center gap-1">
-                    <select aria-label="Payment Method" onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'paymentMethod', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="py-1.5 px-1.5 rounded-lg border border-sky-400 dark:border-sky-600 bg-sky-500/10 dark:bg-slate-900 text-sky-700 dark:text-sky-300 text-[11px] font-extrabold outline-none shrink-0">
+                    <select aria-label="Payment Method" onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'paymentMethod', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="py-1 px-1.5 rounded-md border border-sky-400 dark:border-sky-600 bg-sky-500/10 dark:bg-slate-900 text-sky-700 dark:text-sky-300 text-[10.5px] font-extrabold outline-none shrink-0">
                       <option value="Cash" ${(edit.paymentMethod || 'Cash') === 'Cash' ? 'selected' : ''}>Pay: Cash</option>
                       <option value="Transfer" ${edit.paymentMethod === 'Transfer' ? 'selected' : ''}>Pay: Transfer</option>
                       <option value="Card" ${edit.paymentMethod === 'Card' ? 'selected' : ''}>Pay: Card</option>
                     </select>
-                    <label class="flex-1 py-1.5 px-1.5 rounded-lg border ${edit.invoiceData ? 'bg-sky-500/20 border-sky-500 text-sky-600 dark:text-sky-300' : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-500 dark:text-slate-100'} text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 truncate">
+                    <label class="flex-1 py-1 px-1.5 rounded-md border ${edit.invoiceData ? 'bg-sky-500/20 border-sky-500 text-sky-600 dark:text-sky-300' : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-500 dark:text-slate-100'} text-[10.5px] font-bold cursor-pointer flex items-center justify-center gap-1 truncate">
                       <span class="truncate">${edit.invoiceData ? 'Bill Added' : 'Attach Bill'}</span>
                       <input type="file" accept="image/*,application/pdf" onchange="attachSupplyInvoice('${escapeHtmlAttr(line.lineId)}', event, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="hidden" />
                     </label>
-                    <button type="button" onclick="submitSupplyLine('${escapeHtmlAttr(line.orderId)}', '${escapeHtmlAttr(line.lineId)}')" class="py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow shrink-0">Submit</button>
+                    <button type="button" onclick="submitSupplyLine('${escapeHtmlAttr(line.orderId)}', '${escapeHtmlAttr(line.lineId)}')" class="py-1 px-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-extrabold shadow shrink-0">Submit</button>
                   </div>
                 ` : `
                   <div class="col-span-2 sm:col-span-5 text-right">
-                    <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10.5px] font-bold inline-block">Pending Supply Buyer</span>
+                    <span class="px-2 py-1 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-bold inline-block">Pending Supply Buyer</span>
                   </div>
                 `}
               </div>
