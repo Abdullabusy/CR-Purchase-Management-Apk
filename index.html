@@ -3012,7 +3012,7 @@
             const itemDept = line.department || order.department || 'Kitchen';
             if (scope !== 'All' && itemDept !== scope) return;
 
-            const rawMethod = line.paymentMethod === 'MVR' ? 'Cash' : line.paymentMethod;
+            const rawMethod = line.paymentMethod === 'Cash' ? 'Cash' : line.paymentMethod;
             const method = ['Cash', 'Transfer', 'Card'].includes(rawMethod) ? rawMethod : 'Cash';
             const amt = Number(line.totalPrice) || 0;
             groups[method].push({
@@ -3358,7 +3358,7 @@
                ${canFulfillSupply ? `
                   <div class="col-span-2 flex items-center gap-1.5">
                     <select aria-label="Payment Method" onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'paymentMethod', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="py-2 px-2 rounded-xl border border-sky-400 dark:border-sky-600 bg-sky-500/10 dark:bg-slate-900 text-sky-700 dark:text-sky-300 text-xs font-extrabold outline-none shrink-0">
-                      <option value="MVR" ${(edit.paymentMethod || 'MVR') === 'Cash' ? 'selected' : ''}>Pay: Cash</option>
+                      <option value="Cash" ${(edit.paymentMethod || 'Cash') === 'Cash' ? 'selected' : ''}>Pay: Cash</option>
                       <option value="Transfer" ${edit.paymentMethod === 'Transfer' ? 'selected' : ''}>Pay: Transfer</option>
                       <option value="Card" ${edit.paymentMethod === 'Card' ? 'selected' : ''}>Pay: Card</option>
                     </select>
