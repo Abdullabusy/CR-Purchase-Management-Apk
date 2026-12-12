@@ -424,7 +424,7 @@
               <svg class="w-4 h-4 text-sky-500 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
             <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
-            <div id="kpi-period-label" class="text-[11px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5">Daily total • View MVR / Transfer / Card →</div>
+            <div id="kpi-period-label" class="text-[11px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5">Daily total • View Cash / Transfer / Card →</div>
           </button>
 
           <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -958,7 +958,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- SECTION C4: PAYMENT METHOD BREAKDOWN (MVR / TRANSFER / CARD)      -->
+      <!-- SECTION C4: PAYMENT METHOD BREAKDOWN (Cash / TRANSFER / CARD)      -->
       <!-- ================================================================= -->
       <section id="view-payment-breakdown" class="hidden space-y-4">
         <div class="bg-white dark:bg-[#0F172A] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -968,7 +968,7 @@
             </button>
             <div>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-500/15 text-sky-600 dark:text-sky-300">Payment Breakdown</span>
-              <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Purchases by MVR, Transfer &amp; Card</h2>
+              <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Purchases by Cash, Transfer &amp; Card</h2>
             </div>
           </div>
 
@@ -3001,7 +3001,7 @@
       const selectedDate = (dateInput && dateInput.value) || todayISO();
       const scope = getEffectiveDepartmentScope();
 
-      const groups = { MVR: [], Transfer: [], Card: [] };
+      const groups = { Cash: [], Transfer: [], Card: [] };
       const totals = { MVR: 0, Transfer: 0, Card: 0 };
 
       state.orders
@@ -3012,7 +3012,7 @@
             const itemDept = line.department || order.department || 'Kitchen';
             if (scope !== 'All' && itemDept !== scope) return;
 
-            const method = ['MVR', 'Transfer', 'Card'].includes(line.paymentMethod) ? line.paymentMethod : 'MVR';
+            const method = ['Cash', 'Transfer', 'Card'].includes(line.paymentMethod) ? line.paymentMethod : 'MVR';
             const amt = Number(line.totalPrice) || 0;
             groups[method].push({
               name: line.name,
@@ -3025,7 +3025,7 @@
           });
         });
 
-      ['MVR', 'Transfer', 'Card'].forEach(method => {
+      ['Cash', 'Transfer', 'Card'].forEach(method => {
         const key = method.toLowerCase();
         const totalEl = document.getElementById(`pay-total-${key}`);
         const listEl = document.getElementById(`pay-list-${key}`);
@@ -3357,7 +3357,7 @@
                ${canFulfillSupply ? `
                   <div class="col-span-2 flex items-center gap-1.5">
                     <select aria-label="Payment Method" onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'paymentMethod', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="py-2 px-2 rounded-xl border border-sky-400 dark:border-sky-600 bg-sky-500/10 dark:bg-slate-900 text-sky-700 dark:text-sky-300 text-xs font-extrabold outline-none shrink-0">
-                      <option value="MVR" ${(edit.paymentMethod || 'MVR') === 'MVR' ? 'selected' : ''}>Pay: MVR</option>
+                      <option value="MVR" ${(edit.paymentMethod || 'MVR') === 'MVR' ? 'selected' : ''}>Pay: Cash</option>
                       <option value="Transfer" ${edit.paymentMethod === 'Transfer' ? 'selected' : ''}>Pay: Transfer</option>
                       <option value="Card" ${edit.paymentMethod === 'Card' ? 'selected' : ''}>Pay: Card</option>
                     </select>
@@ -3461,7 +3461,7 @@
           boughtQty: defaultQty,
           boughtUnit: defaultUnit,
           netPrice: 0,
-          paymentMethod: 'MVR',
+          paymentMethod: 'Cash',
           invoiceData: '',
           invoiceName: ''
         };
@@ -3529,7 +3529,7 @@
       line.shopName = (edit.shopName || 'Male Shop').trim();
       line.boughtQty = boughtQty;
       line.boughtUnit = edit.boughtUnit || line.reqUnit;
-      line.paymentMethod = ['MVR', 'Transfer', 'Card'].includes(edit.paymentMethod) ? edit.paymentMethod : 'MVR';
+      line.paymentMethod = ['Cash', 'Transfer', 'Card'].includes(edit.paymentMethod) ? edit.paymentMethod : 'MVR';
       line.totalPrice = Number(netPrice.toFixed(2));
       line.unitPrice = Number((line.totalPrice / boughtQty).toFixed(4));
       line.invoiceData = edit.invoiceData || '';
