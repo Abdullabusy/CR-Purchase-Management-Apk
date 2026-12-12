@@ -418,14 +418,16 @@
 
         <!-- 5 KPI Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <button type="button" onclick="navigateTo('payment-breakdown')" class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 hover:border-sky-500 shadow-sm text-left transition group">
-          <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="kpiSpend">Total Purchase</span>
-         <span class="text-sky-500 font-extrabold text-sm group-hover:translate-x-0.5 transition">&gt;</span>
-        </div>
-      <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
-        <div id="kpi-period-label" class="text-[11px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5">Daily total &gt;</div>
-          </button>
+        <button type="button" onclick="navigateTo('payment-breakdown')" class="p-4 rounded-2xl bg-gradient-to-br from-[#0B192C] to-[#162C4B] dark:from-slate-800 dark:to-slate-900 text-white border border-sky-500/40 dark:border-slate-600 shadow-md hover:shadow-lg active:scale-[0.98] transition text-left flex flex-col justify-between group">
+          <div class="flex items-center justify-between w-full mb-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300" data-i18n="kpiSpend">Total Purchase</span>
+            <span class="p-1 rounded-lg bg-white/10 group-hover:bg-sky-500/30 transition">
+              <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+          </div>
+          <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold text-white truncate">MVR 0.00</div>
+          <div id="kpi-period-label" class="text-[11px] text-slate-300 mt-0.5 flex items-center gap-1">Daily total &gt;</div>
+        </button>
 
           <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between mb-1.5">
@@ -2993,6 +2995,14 @@
       if (el) el.value = '';
       renderOrderDetailPage();
     }
+    if (!state.paymentPages) state.paymentPages = { Cash: 1, Transfer: 1, Card: 1 };
+
+    function setPaymentBreakdownPage(method, pageNum) {
+      if (!state.paymentPages) state.paymentPages = { Cash: 1, Transfer: 1, Card: 1 };
+      state.paymentPages[method] = Math.max(1, Number(pageNum) || 1);
+      renderPaymentBreakdownPage();
+    }
+
     function renderPaymentBreakdownPage() {
       const dateInput = document.getElementById('pay-breakdown-date');
       if (dateInput && !dateInput.value) {
@@ -3000,6 +3010,11 @@
       }
       const selectedDate = (dateInput && dateInput.value) || todayISO();
       const scope = getEffectiveDepartmentScope();
+      const pageSize = 5;
+
+      if (!state.paymentPages) {
+        state.paymentPages = { Cash: 1, Transfer: 1, Card: 1 };
+      }
 
       const groups = { Cash: [], Transfer: [], Card: [] };
       const totals = { Cash: 0, Transfer: 0, Card: 0 };
@@ -3033,19 +3048,57 @@
         if (totalEl) totalEl.textContent = formatMoney(totals[method]);
         if (!listEl) return;
 
-        if (groups[method].length === 0) {
+        const items = groups[method];
+        if (items.length === 0) {
+          state.paymentPages[method] = 1;
           listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No ${method} purchases on ${escapeHtmlText(selectedDate)}.</div>`;
-        } else {
-          listEl.innerHTML = groups[method].map(it => `
-            <div class="p-3.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">${escapeHtmlText(it.name)}</div>
-                <div class="text-[11px] text-slate-500">${it.qty} ${escapeHtmlText(it.unit)} • ${escapeHtmlText(it.shopName)}</div>
-              </div>
-              <div class="font-extrabold text-xs sm:text-sm shrink-0">${formatMoney(it.totalPrice)}</div>
-            </div>
-          `).join('');
+          return;
         }
+
+        const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+        const currentPage = Math.min(Math.max(1, state.paymentPages[method] || 1), totalPages);
+        state.paymentPages[method] = currentPage;
+
+        const startIdx = (currentPage - 1) * pageSize;
+        const pageItems = items.slice(startIdx, startIdx + pageSize);
+
+        const itemsHtml = pageItems.map(it => `
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">${escapeHtmlText(it.name)}</div>
+              <div class="text-[11px] text-slate-500">${it.qty} ${escapeHtmlText(it.unit)} • ${escapeHtmlText(it.shopName)}</div>
+            </div>
+            <div class="font-extrabold text-xs sm:text-sm shrink-0">${formatMoney(it.totalPrice)}</div>
+          </div>
+        `).join('');
+
+        let paginationHtml = '';
+        if (totalPages > 1) {
+          const pageButtons = [];
+          for (let p = 1; p <= totalPages; p++) {
+            const isActive = p === currentPage;
+            pageButtons.push(`
+              <button type="button" onclick="setPaymentBreakdownPage('${method}', ${p})" class="min-w-[26px] h-7 px-2 rounded-lg text-xs font-extrabold transition ${
+                isActive
+                  ? 'bg-[#0B192C] text-white dark:bg-slate-200 dark:text-slate-950 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+              }">${p}</button>
+            `);
+            if (p < totalPages) {
+              pageButtons.push(`<span class="text-[11px] font-bold text-slate-400 select-none">-</span>`);
+            }
+          }
+
+          const nextPage = currentPage < totalPages ? currentPage + 1 : 1;
+          paginationHtml = `
+            <div class="px-3.5 py-2.5 bg-slate-50/90 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-1">
+              ${pageButtons.join('')}
+              <button type="button" onclick="setPaymentBreakdownPage('${method}', ${nextPage})" aria-label="Next page" class="ml-1 min-w-[26px] h-7 px-1.5 rounded-lg text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-500/10 transition flex items-center justify-center">&gt;</button>
+            </div>
+          `;
+        }
+
+        listEl.innerHTML = `<div class="divide-y divide-slate-200 dark:divide-slate-800">${itemsHtml}</div>${paginationHtml}`;
       });
     }
 
@@ -3314,7 +3367,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
                     ${deptTag}
-                    <span class="font-bold text-sm text-slate-900 dark:text-white break-words">${escapeHtmlText(line.name)}</span>
+                    <span class="font-extrabold text-base sm:text-lg leading-snug text-slate-900 dark:text-white break-words">${escapeHtmlText(line.name)}</span>
                   </div>
                   <div class="text-[11px] text-slate-500">Req by ${escapeHtmlText(line.purchaserName || 'Staff')}${line.orderTime ? ` (${escapeHtmlText(line.orderTime)})` : ''}</div>
                 </div>
@@ -3331,46 +3384,46 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
-                <div class="col-span-2 sm:col-span-1">
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Shop Name</label>
-                  <input type="text" ${!canFulfillSupply ? 'disabled' : ''} value="${escapeHtmlAttr(edit.shopName)}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'shopName', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold outline-none disabled:opacity-60" />
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-1.5 sm:gap-2 items-end">
+                <div class="col-span-2 sm:col-span-2">
+                  <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-0.5">Shop Name</label>
+                  <input type="text" ${!canFulfillSupply ? 'disabled' : ''} value="${escapeHtmlAttr(edit.shopName)}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'shopName', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-semibold outline-none disabled:opacity-60" />
                 </div>
 
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-0.5">Bought Qty</label>
+                <div class="sm:col-span-3">
+                  <label class="block text-[9.5px] font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-0.5">Bought Qty</label>
                   <div class="flex gap-1">
-                    <input type="number" min="0" step="any" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.boughtQty}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'boughtQty', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none disabled:opacity-60" />
-                    <select ${!canFulfillSupply ? 'disabled' : ''} onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'boughtUnit', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="px-1.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none disabled:opacity-60">
+                    <input type="number" min="0" step="any" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.boughtQty}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'boughtQty', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-1.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-bold outline-none disabled:opacity-60" />
+                    <select ${!canFulfillSupply ? 'disabled' : ''} onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'boughtUnit', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="px-1 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-bold outline-none disabled:opacity-60">
                       ${UNITS.map(u => `<option value="${u}" ${u === edit.boughtUnit ? 'selected' : ''}>${u}</option>`).join('')}
                     </select>
                   </div>
                 </div>
 
-                <div>
-                  <div class="flex items-center justify-between mb-0.5">
-                    <label class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Net Price</label>
-                    <span id="rate-preview-${escapeHtmlAttr(line.lineId)}" class="text-[10px] font-bold text-sky-600 dark:text-sky-300">${netNum > 0 ? `@ ${formatMoney(unitRate)}/${edit.boughtUnit}` : ''}</span>
+                <div class="sm:col-span-2">
+                  <div class="flex items-center justify-between gap-1 mb-0.5">
+                    <label class="text-[9.5px] font-bold uppercase text-emerald-600 dark:text-emerald-400 truncate">Net Price</label>
+                    <span id="rate-preview-${escapeHtmlAttr(line.lineId)}" class="text-[9.5px] font-bold text-sky-600 dark:text-sky-300 truncate">${netNum > 0 ? `@ ${formatMoney(unitRate)}/${edit.boughtUnit}` : ''}</span>
                   </div>
-                  <input type="number" min="0" step="any" placeholder="0.00" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.netPrice}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'netPrice', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none disabled:opacity-60" />
+                  <input type="number" min="0" step="any" placeholder="0.00" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.netPrice}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'netPrice', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] font-bold outline-none disabled:opacity-60" />
                 </div>
 
                ${canFulfillSupply ? `
-                  <div class="col-span-2 flex items-center gap-1.5">
-                    <select aria-label="Payment Method" onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'paymentMethod', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="py-2 px-2 rounded-xl border border-sky-400 dark:border-sky-600 bg-sky-500/10 dark:bg-slate-900 text-sky-700 dark:text-sky-300 text-xs font-extrabold outline-none shrink-0">
+                  <div class="col-span-2 sm:col-span-5 flex items-center gap-1">
+                    <select aria-label="Payment Method" onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'paymentMethod', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="py-1.5 px-1.5 rounded-lg border border-sky-400 dark:border-sky-600 bg-sky-500/10 dark:bg-slate-900 text-sky-700 dark:text-sky-300 text-[11px] font-extrabold outline-none shrink-0">
                       <option value="Cash" ${(edit.paymentMethod || 'Cash') === 'Cash' ? 'selected' : ''}>Pay: Cash</option>
                       <option value="Transfer" ${edit.paymentMethod === 'Transfer' ? 'selected' : ''}>Pay: Transfer</option>
                       <option value="Card" ${edit.paymentMethod === 'Card' ? 'selected' : ''}>Pay: Card</option>
                     </select>
-                    <label class="flex-1 py-2 px-2 rounded-xl border ${edit.invoiceData ? 'bg-sky-500/20 border-sky-500 text-sky-600 dark:text-sky-300' : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-500 dark:text-slate-100'} text-xs font-bold cursor-pointer flex items-center justify-center gap-1 truncate">
-                      <span>${edit.invoiceData ? 'Bill Added' : 'Attach Bill'}</span>
+                    <label class="flex-1 py-1.5 px-1.5 rounded-lg border ${edit.invoiceData ? 'bg-sky-500/20 border-sky-500 text-sky-600 dark:text-sky-300' : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-500 dark:text-slate-100'} text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 truncate">
+                      <span class="truncate">${edit.invoiceData ? 'Bill Added' : 'Attach Bill'}</span>
                       <input type="file" accept="image/*,application/pdf" onchange="attachSupplyInvoice('${escapeHtmlAttr(line.lineId)}', event, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="hidden" />
                     </label>
-                    <button type="button" onclick="submitSupplyLine('${escapeHtmlAttr(line.orderId)}', '${escapeHtmlAttr(line.lineId)}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow shrink-0">Submit</button>
+                    <button type="button" onclick="submitSupplyLine('${escapeHtmlAttr(line.orderId)}', '${escapeHtmlAttr(line.lineId)}')" class="py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow shrink-0">Submit</button>
                   </div>
                 ` : `
-                  <div class="col-span-2 text-right">
-                    <span class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-bold inline-block">Pending Supply Buyer</span>
+                  <div class="col-span-2 sm:col-span-5 text-right">
+                    <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10.5px] font-bold inline-block">Pending Supply Buyer</span>
                   </div>
                 `}
               </div>
