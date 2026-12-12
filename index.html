@@ -353,7 +353,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.4.0</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.5.0</span>
         </div>
       </div>
     </aside>
@@ -418,11 +418,17 @@
 
         <!-- 5 KPI Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+        <button type="button" onclick="navigateTo('payment-breakdown')" class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 hover:border-sky-500 shadow-sm text-left transition group">
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="kpiSpend">Total Purchase</span>
-              <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <svg class="w-4 h-4 text-sky-500 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
+            <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
+            <div id="kpi-period-label" class="text-[11px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5">Daily total • View MVR / Transfer / Card →</div>
+          </button>
+            <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
+            <div id="kpi-period-label" class="text-[11px] text-slate-400 mt-0.5">Daily total</div>
+          </div>
             <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
             <div id="kpi-period-label" class="text-[11px] text-slate-400 mt-0.5">Daily total</div>
           </div>
@@ -958,6 +964,54 @@
       </section>
 
       <!-- ================================================================= -->
+      <!-- SECTION C4: PAYMENT METHOD BREAKDOWN (MVR / TRANSFER / CARD)      -->
+      <!-- ================================================================= -->
+      <section id="view-payment-breakdown" class="hidden space-y-4">
+        <div class="bg-white dark:bg-[#0F172A] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="navigateTo('dashboard')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:bg-slate-200 transition" title="Back to Dashboard">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-500/15 text-sky-600 dark:text-sky-300">Payment Breakdown</span>
+              <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Purchases by MVR, Transfer &amp; Card</h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl px-3 py-1.5">
+            <label for="pay-breakdown-date" class="text-[11px] font-extrabold uppercase text-slate-500 dark:text-slate-300">Date</label>
+            <input type="date" id="pay-breakdown-date" onchange="renderPaymentBreakdownPage()" class="bg-transparent text-xs font-extrabold text-slate-900 dark:text-white outline-none cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-emerald-500/10 border-b border-emerald-500/20 flex items-center justify-between">
+              <span class="font-extrabold text-xs sm:text-sm text-emerald-700 dark:text-emerald-300">MVR</span>
+              <span id="pay-total-mvr" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">MVR 0.00</span>
+            </div>
+            <div id="pay-list-mvr" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-sky-500/10 border-b border-sky-500/20 flex items-center justify-between">
+              <span class="font-extrabold text-xs sm:text-sm text-sky-700 dark:text-sky-300">Transfer</span>
+              <span id="pay-total-transfer" class="text-xs font-extrabold text-sky-700 dark:text-sky-300">MVR 0.00</span>
+            </div>
+            <div id="pay-list-transfer" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-purple-500/10 border-b border-purple-500/20 flex items-center justify-between">
+              <span class="font-extrabold text-xs sm:text-sm text-purple-700 dark:text-purple-300">Card</span>
+              <span id="pay-total-card" class="text-xs font-extrabold text-purple-700 dark:text-purple-300">MVR 0.00</span>
+            </div>
+            <div id="pay-list-card" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
       <!-- SECTION D: SUPER ADMIN & ADMIN PANEL (USER PERMISSIONS + STAFF)   -->
       <!-- ================================================================= -->
       <section id="view-admin" class="hidden space-y-5">
@@ -1095,7 +1149,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.4.0';
+    const APP_VERSION = 'v-1.5.0';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
 
@@ -2418,7 +2472,7 @@
       state.activeView = view;
       closeDrawer();
 
-      ['dashboard', 'purchase', 'settings', 'catalog-manager', 'order-detail', 'admin', 'help'].forEach(v => {
+      ['dashboard', 'purchase', 'settings', 'catalog-manager', 'order-detail', payment-breakdown', 'admin', 'help'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== view);
       });
@@ -2443,6 +2497,7 @@
       if (state.activeView === 'settings') renderSettingsView();
       if (state.activeView === 'catalog-manager') renderCatalogManagerView();
       if (state.activeView === 'order-detail') renderOrderDetailPage();
+      if (state.activeView === 'payment-breakdown') renderPaymentBreakdownPage();
       if (state.activeView === 'admin') renderAdminView();
     }
 
@@ -2944,6 +2999,60 @@
       if (el) el.value = '';
       renderOrderDetailPage();
     }
+    function renderPaymentBreakdownPage() {
+      const dateInput = document.getElementById('pay-breakdown-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = todayISO();
+      }
+      const selectedDate = (dateInput && dateInput.value) || todayISO();
+      const scope = getEffectiveDepartmentScope();
+
+      const groups = { MVR: [], Transfer: [], Card: [] };
+      const totals = { MVR: 0, Transfer: 0, Card: 0 };
+
+      state.orders
+        .filter(o => o.outletId === state.activeOutletId && o.date === selectedDate)
+        .forEach(order => {
+          order.items.forEach(line => {
+            if (line.status !== 'submitted') return;
+            const itemDept = line.department || order.department || 'Kitchen';
+            if (scope !== 'All' && itemDept !== scope) return;
+
+            const method = ['MVR', 'Transfer', 'Card'].includes(line.paymentMethod) ? line.paymentMethod : 'MVR';
+            const amt = Number(line.totalPrice) || 0;
+            groups[method].push({
+              name: line.name,
+              shopName: line.shopName || 'Male Shop',
+              qty: line.boughtQty ?? line.reqQty,
+              unit: line.boughtUnit || line.reqUnit,
+              totalPrice: amt
+            });
+            totals[method] += amt;
+          });
+        });
+
+      ['MVR', 'Transfer', 'Card'].forEach(method => {
+        const key = method.toLowerCase();
+        const totalEl = document.getElementById(`pay-total-${key}`);
+        const listEl = document.getElementById(`pay-list-${key}`);
+        if (totalEl) totalEl.textContent = formatMoney(totals[method]);
+        if (!listEl) return;
+
+        if (groups[method].length === 0) {
+          listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No ${method} purchases on ${escapeHtmlText(selectedDate)}.</div>`;
+        } else {
+          listEl.innerHTML = groups[method].map(it => `
+            <div class="p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">${escapeHtmlText(it.name)}</div>
+                <div class="text-[11px] text-slate-500">${it.qty} ${escapeHtmlText(it.unit)} • ${escapeHtmlText(it.shopName)}</div>
+              </div>
+              <div class="font-extrabold text-xs sm:text-sm shrink-0">${formatMoney(it.totalPrice)}</div>
+            </div>
+          `).join('');
+        }
+      });
+    }
 
     function renderOrderDetailPage() {
       const outlet = getActiveOutlet();
@@ -3251,13 +3360,18 @@
                   <input type="number" min="0" step="any" placeholder="0.00" ${!canFulfillSupply ? 'disabled' : ''} value="${edit.netPrice}" oninput="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'netPrice', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none disabled:opacity-60" />
                 </div>
 
-                ${canFulfillSupply ? `
+               ${canFulfillSupply ? `
                   <div class="col-span-2 flex items-center gap-1.5">
-                    <label class="flex-1 py-2 px-2.5 rounded-xl border ${edit.invoiceData ? 'bg-sky-500/20 border-sky-500 text-sky-600 dark:text-sky-300' : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-500 dark:text-slate-100'} text-xs font-bold cursor-pointer flex items-center justify-center gap-1">
+                    <select aria-label="Payment Method" onchange="updateSupplyEdit('${escapeHtmlAttr(line.lineId)}', 'paymentMethod', this.value, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="py-2 px-2 rounded-xl border border-sky-400 dark:border-sky-600 bg-sky-500/10 dark:bg-slate-900 text-sky-700 dark:text-sky-300 text-xs font-extrabold outline-none shrink-0">
+                      <option value="MVR" ${(edit.paymentMethod || 'MVR') === 'MVR' ? 'selected' : ''}>Pay: MVR</option>
+                      <option value="Transfer" ${edit.paymentMethod === 'Transfer' ? 'selected' : ''}>Pay: Transfer</option>
+                      <option value="Card" ${edit.paymentMethod === 'Card' ? 'selected' : ''}>Pay: Card</option>
+                    </select>
+                    <label class="flex-1 py-2 px-2 rounded-xl border ${edit.invoiceData ? 'bg-sky-500/20 border-sky-500 text-sky-600 dark:text-sky-300' : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-500 dark:text-slate-100'} text-xs font-bold cursor-pointer flex items-center justify-center gap-1 truncate">
                       <span>${edit.invoiceData ? 'Bill Added' : 'Attach Bill'}</span>
                       <input type="file" accept="image/*,application/pdf" onchange="attachSupplyInvoice('${escapeHtmlAttr(line.lineId)}', event, ${line.reqQty}, '${escapeHtmlAttr(line.reqUnit)}')" class="hidden" />
                     </label>
-                    <button type="button" onclick="submitSupplyLine('${escapeHtmlAttr(line.orderId)}', '${escapeHtmlAttr(line.lineId)}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">Submit</button>
+                    <button type="button" onclick="submitSupplyLine('${escapeHtmlAttr(line.orderId)}', '${escapeHtmlAttr(line.lineId)}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow shrink-0">Submit</button>
                   </div>
                 ` : `
                   <div class="col-span-2 text-right">
@@ -3353,6 +3467,7 @@
           boughtQty: defaultQty,
           boughtUnit: defaultUnit,
           netPrice: 0,
+          paymentMethod: 'MVR',
           invoiceData: '',
           invoiceName: ''
         };
@@ -3395,11 +3510,12 @@
       const line = order.items.find(l => l.lineId === lineId);
       if (!line) return;
 
-      const edit = state.supplyEdits[lineId] || {
+    const edit = state.supplyEdits[lineId] || {
         shopName: line.shopName || 'Male Shop',
         boughtQty: line.reqQty,
         boughtUnit: line.reqUnit,
         netPrice: 0,
+        paymentMethod: line.paymentMethod || 'MVR',
         invoiceData: line.invoiceData || '',
         invoiceName: line.invoiceName || ''
       };
@@ -3419,6 +3535,7 @@
       line.shopName = (edit.shopName || 'Male Shop').trim();
       line.boughtQty = boughtQty;
       line.boughtUnit = edit.boughtUnit || line.reqUnit;
+      line.paymentMethod = ['MVR', 'Transfer', 'Card'].includes(edit.paymentMethod) ? edit.paymentMethod : 'MVR';
       line.totalPrice = Number(netPrice.toFixed(2));
       line.unitPrice = Number((line.totalPrice / boughtQty).toFixed(4));
       line.invoiceData = edit.invoiceData || '';
