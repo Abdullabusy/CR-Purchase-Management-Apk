@@ -353,7 +353,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.5.3</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.5.4</span>
         </div>
       </div>
     </aside>
@@ -589,7 +589,7 @@
               </div>
               <div>
                 <label class="block text-[10px] font-bold uppercase text-slate-400">Select Date</label>
-                <input type="date" id="supply-date-filter" onchange="renderSupplyFulfillment()" class="px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none" />
+                <input type="date" id="supply-date-filter" onchange="state.supplyPages = { completed: 1, cancelled: 1 }; renderSupplyFulfillment()" class="px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none" />
               </div>
             </div>
             <div class="flex items-center gap-2 text-[11px] flex-wrap">
@@ -1148,7 +1148,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.5.3';
+    const APP_VERSION = 'v-1.5.4';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
 
@@ -3294,6 +3294,42 @@
       if (bEl) bEl.textContent = formatMoney(boughtNetTotal);
       if (cEl) cEl.textContent = formatMoney(combined);
     }
+    function ensureSupplyPages() {
+      if (!state.supplyPages || typeof state.supplyPages !== 'object') {
+        state.supplyPages = { completed: 1, cancelled: 1 };
+      }
+    }
+
+    function setSupplySectionPage(section, pageNum) {
+      ensureSupplyPages();
+      state.supplyPages[section] = Math.max(1, Number(pageNum) || 1);
+      renderSupplyFulfillment();
+    }
+
+    function buildSupplyPaginationHtml(section, currentPage, totalPages) {
+      if (totalPages <= 1) return '';
+      const pageButtons = [];
+      for (let p = 1; p <= totalPages; p++) {
+        const isActive = p === currentPage;
+        pageButtons.push(`
+          <button type="button" onclick="setSupplySectionPage('${section}', ${p})" class="min-w-[26px] h-7 px-2 rounded-lg text-xs font-extrabold transition ${
+            isActive
+              ? 'bg-[#0B192C] text-white dark:bg-slate-200 dark:text-slate-950 shadow-xs'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+          }">${p}</button>
+        `);
+        if (p < totalPages) {
+          pageButtons.push(`<span class="text-[11px] font-bold text-slate-400 select-none">-</span>`);
+        }
+      }
+      const nextPage = currentPage < totalPages ? currentPage + 1 : 1;
+      return `
+        <div class="px-3.5 py-2.5 bg-slate-50/90 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-1">
+          ${pageButtons.join('')}
+          <button type="button" onclick="setSupplySectionPage('${section}', ${nextPage})" aria-label="Next page" class="ml-1 min-w-[26px] h-7 px-1.5 rounded-lg text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-500/10 transition flex items-center justify-center">&gt;</button>
+        </div>
+      `;
+    }
 
     function renderSupplyFulfillment() {
       const dateInput = document.getElementById('supply-date-filter');
@@ -3456,11 +3492,22 @@
         }).join('');
       }
 
+      ensureSupplyPages();
+      const supplyPageSize = 5;
+
       const completedContainer = document.getElementById('supply-completed-list');
       if (completedLines.length === 0) {
+        state.supplyPages.completed = 1;
         completedContainer.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No items bought on ${targetDate} yet.</div>`;
       } else {
-        completedContainer.innerHTML = completedLines.map(line => {
+        const totalCompletedPages = Math.max(1, Math.ceil(completedLines.length / supplyPageSize));
+        const currentCompletedPage = Math.min(Math.max(1, state.supplyPages.completed || 1), totalCompletedPages);
+        state.supplyPages.completed = currentCompletedPage;
+
+        const startIdx = (currentCompletedPage - 1) * supplyPageSize;
+        const pageCompletedLines = completedLines.slice(startIdx, startIdx + supplyPageSize);
+
+        const completedItemsHtml = pageCompletedLines.map(line => {
           const deptTag = line.department === 'Bar'
             ? `<span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 text-[10px] font-extrabold uppercase">Bar Item</span>`
             : `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-extrabold uppercase">Kitchen</span>`;
@@ -3485,6 +3532,8 @@
             </div>
           `;
         }).join('');
+
+        completedContainer.innerHTML = `<div class="divide-y divide-slate-200 dark:divide-slate-800">${completedItemsHtml}</div>${buildSupplyPaginationHtml('completed', currentCompletedPage, totalCompletedPages)}`;
       }
 
       const cancelledContainer = document.getElementById('supply-cancelled-list');
@@ -3497,9 +3546,17 @@
         });
 
         if (cancelledItems.length === 0) {
+          state.supplyPages.cancelled = 1;
           cancelledContainer.innerHTML = `<div class="p-5 text-center text-xs text-slate-400">No cancelled or removed orders for ${targetDate}.</div>`;
         } else {
-          cancelledContainer.innerHTML = cancelledItems.map(c => {
+          const totalCancelledPages = Math.max(1, Math.ceil(cancelledItems.length / supplyPageSize));
+          const currentCancelledPage = Math.min(Math.max(1, state.supplyPages.cancelled || 1), totalCancelledPages);
+          state.supplyPages.cancelled = currentCancelledPage;
+
+          const startIdx = (currentCancelledPage - 1) * supplyPageSize;
+          const pageCancelledItems = cancelledItems.slice(startIdx, startIdx + supplyPageSize);
+
+          const cancelledItemsHtml = pageCancelledItems.map(c => {
             const deptTag = c.department === 'Bar'
               ? `<span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 text-[10px] font-extrabold uppercase">Bar Item</span>`
               : `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-extrabold uppercase">Kitchen</span>`;
@@ -3519,6 +3576,8 @@
               </div>
             `;
           }).join('');
+
+          cancelledContainer.innerHTML = `<div class="divide-y divide-slate-200 dark:divide-slate-800">${cancelledItemsHtml}</div>${buildSupplyPaginationHtml('cancelled', currentCancelledPage, totalCancelledPages)}`;
         }
       }
 
