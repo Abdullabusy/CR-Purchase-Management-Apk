@@ -353,7 +353,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.6.5</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.6.6</span>
         </div>
       </div>
     </aside>
@@ -604,6 +604,9 @@
               <span id="supply-dept-scope-pill" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold">Kitchen &amp; Bar</span>
               <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold" id="supply-unbought-stat">Not Bought: 0</span>
               <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold" id="supply-bought-stat">Bought: 0</span>
+              <span class="px-2.5 py-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">Pending Net: <span id="tally-pending-net">MVR 0.00</span></span>
+              <span class="px-2.5 py-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">Bought Net: <span id="tally-bought-net">MVR 0.00</span></span>
+              <span class="px-2.5 py-1 rounded-xl bg-[#0B192C] dark:bg-slate-300 text-white dark:text-slate-950 font-bold">Combined: <span id="tally-combined-net">MVR 0.00</span></span>
             </div>
           </div>
 
@@ -1156,7 +1159,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.6.5';
+    const APP_VERSION = 'v-1.6.6';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
 
@@ -3425,12 +3428,7 @@
       });
 
       const combined = pendingNetTotal + boughtNetTotal;
-      const pEl = document.getElementById('tally-pending-net');
-      const bEl = document.getElementById('tally-bought-net');
-      const cEl = document.getElementById('tally-combined-net');
-      if (pEl) pEl.textContent = formatMoney(pendingNetTotal);
-      if (bEl) bEl.textContent = formatMoney(boughtNetTotal);
-      if (cEl) cEl.textContent = formatMoney(combined);
+  
     }
     function ensureSupplyPages() {
       if (!state.supplyPages || typeof state.supplyPages !== 'object') {
