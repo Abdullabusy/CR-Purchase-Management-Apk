@@ -1438,7 +1438,12 @@
     };
 
     function todayISO() {
-      return new Date().toISOString().split('T')[0];
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
     }
 
     function normalizePhone(p) {
@@ -2312,12 +2317,12 @@
 
     function updateDeptScopeUI() {
       const scope = getEffectiveDepartmentScope();
-      document.querySelectorAll('.dscope-btn').forEach(btn => {
-        const active = btn.getAttribute('data-dscope') === scope;
-        btn.className = active
-          ? 'dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow'
-          : 'dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300';
-      });
+     document.querySelectorAll('.dscope-btn').forEach(btn => {
+      const active = btn.getAttribute('data-dscope') === scope;
+      btn.className = active
+        ? 'dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow transition'
+        : 'dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+    });
       const pill = document.getElementById('dash-dept-pill');
       if (pill) pill.textContent = scope === 'All' ? 'Kitchen & Bar' : scope;
     }
@@ -2542,11 +2547,13 @@
       return outletOrders.filter(o => {
         if (!o.date) return true;
         if (state.dashFilter === 'today') return o.date === todayStr;
-        if (state.dashFilter === 'weekly') {
-          const d = new Date(o.date);
-          const diffDays = (now - d) / (1000 * 60 * 60 * 24);
-          return diffDays >= 0 && diffDays <= 7;
-        }
+         if (state.dashFilter === 'weekly') {
+        const [y, m, day] = o.date.split('-').map(Number);
+        const d = new Date(y, (m || 1) - 1, day || 1);
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = (startOfToday - d) / (1000 * 60 * 60 * 24);
+        return diffDays >= 0 && diffDays <= 7;
+      }
         if (state.dashFilter === 'monthly') return o.date.slice(0, 7) === todayStr.slice(0, 7);
         if (state.dashFilter === 'year') {
           const yr = document.getElementById('dash-year-select')?.value || '2026';
@@ -3009,7 +3016,7 @@
 
     function ensurePaymentPages() {
       if (!state.paymentPages || typeof state.paymentPages !== 'object') {
-        let state.paymentPages = { Cash: 1, Transfer: 1, Card: 1 };
+        state.paymentPages = { Cash: 1, Transfer: 1, Card: 1 };
       }
     }
 
@@ -4203,7 +4210,7 @@
         : ['Admin', 'Purchaser', 'Supply Buyer'];
 
       openModal(
-        `Edit Staff: ${user.name}`,
+        `Edit Staff: ${escapeHtmlText(user.name)}`,
         `
           <div class="space-y-3">
             <div>
