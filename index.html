@@ -353,7 +353,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.5.2</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.5.3</span>
         </div>
       </div>
     </aside>
@@ -427,8 +427,9 @@
           </div>
           <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold text-white truncate">MVR 0.00</div>
           <div id="kpi-period-label" class="text-[11px] text-slate-300 mt-0.5 flex items-center gap-1">
-          <span>Daily total &gt; </span> <span> →&gt; </span>
-        </div>
+            <span>Daily total</span>
+            <span class="text-sky-300 font-bold">→</span>
+          </div>
         </button>
 
           <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -1147,7 +1148,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.5.2';
+    const APP_VERSION = 'v-1.5.3';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
 
@@ -1877,6 +1878,7 @@
             if (it.invoiceData) it.invoiceData = '';
           });
           payload = JSON.stringify({
+            activeOutletId: state.activeOutletId,
             adminDeptScope: state.adminDeptScope,
             currency: state.currency,
             outlets: state.outlets,
@@ -1884,6 +1886,7 @@
             catalog: state.catalog,
             customCategories: state.customCategories,
             orders: trimmedOrders,
+            cancelledOrders: state.cancelledOrders,
             userPermissions: state.userPermissions,
             lastSubmittedOrderId: state.lastSubmittedOrderId
           });
@@ -2626,7 +2629,10 @@
       });
 
       const periodLabels = { today: 'Daily total', weekly: 'Last 7 days', monthly: 'This month', custom: 'Custom range', year: 'Selected year' };
-      document.getElementById('kpi-period-label').textContent = periodLabels[state.dashFilter] || 'Daily total';
+      const periodLabelEl = document.getElementById('kpi-period-label');
+      if (periodLabelEl) {
+        periodLabelEl.innerHTML = `<span>${escapeHtmlText(periodLabels[state.dashFilter] || 'Daily total')}</span><span class="text-sky-300 font-bold">→</span>`;
+      }
 
       const scope = getEffectiveDepartmentScope();
       const outletOrders = state.orders.filter(o => o.outletId === state.activeOutletId);
@@ -2857,9 +2863,12 @@
         const hasQty = Number(qty) > 0;
         const safeName = escapeHtmlText(item.name);
 
-        const thumbHtml = item.photoUrl
-          ? `<img src="${item.photoUrl}" alt="${escapeHtmlAttr(item.name)}" class="w-[52px] h-[52px] rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs" />`
-          : `<div class="w-[52px] h-[52px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[26px] shrink-0">${item.emoji}</div>`;
+        const safePhotoUrl = item.photoUrl && /^(https?:\/\/|data:image\/)/i.test(item.photoUrl)
+          ? escapeHtmlAttr(item.photoUrl)
+          : '';
+        const thumbHtml = safePhotoUrl
+          ? `<img src="${safePhotoUrl}" alt="${escapeHtmlAttr(item.name)}" class="w-[52px] h-[52px] rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs" />`
+          : `<div class="w-[52px] h-[52px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[26px] shrink-0">${escapeHtmlText(item.emoji)}</div>`;
 
         return `
           <div class="p-3.5 rounded-2xl bg-white dark:bg-[#0F172A] border ${hasQty ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex flex-col justify-between gap-2.5">
@@ -2992,15 +3001,20 @@
       renderOrderDetailPage();
     }
 
-    function clearOrderDetailSearch() {
+   function clearOrderDetailSearch() {
       const el = document.getElementById('od-product-search');
       if (el) el.value = '';
       renderOrderDetailPage();
     }
-    if (!state.paymentPages) state.paymentPages = { Cash: 1, Transfer: 1, Card: 1 };
+
+    function ensurePaymentPages() {
+      if (!state.paymentPages || typeof state.paymentPages !== 'object') {
+        let state.paymentPages = { Cash: 1, Transfer: 1, Card: 1 };
+      }
+    }
 
     function setPaymentBreakdownPage(method, pageNum) {
-      if (!state.paymentPages) state.paymentPages = { Cash: 1, Transfer: 1, Card: 1 };
+      ensurePaymentPages();
       state.paymentPages[method] = Math.max(1, Number(pageNum) || 1);
       renderPaymentBreakdownPage();
     }
@@ -3212,26 +3226,12 @@
     // STANDALONE PRODUCTS PHOTO, NAME & CATALOGUE MANAGER
     // -------------------------------------------------------------------------
     let pendingNewItemPhotoData = '';
-
-    function getScopedOrdersForDate(targetDate) {
-      const scope = getEffectiveDepartmentScope();
-      return state.orders
-        .filter(o => o.outletId === state.activeOutletId && o.date === targetDate)
-        .map(order => {
-          const matchingItems = order.items.filter(line => {
-            const itemDept = line.department || order.department || 'Kitchen';
-            return scope === 'All' || itemDept === scope;
-          });
-          return { ...order, items: matchingItems };
-        })
-        .filter(order => order.items.length > 0);
-    }
-
+    
     function renderCatalogManagerView() {
       populateAdminCategoryDropdown();
       renderAdminPhotoManager();
     }
-
+    
     function saveCatalogManagerChanges() {
       if (!hasPermission('catalogManager')) return;
       document.querySelectorAll('#admin-photo-grid input[data-item-id]').forEach(inp => {
@@ -3245,6 +3245,20 @@
       saveState();
       renderAdminPhotoManager();
       showToast('All catalog names, photos & categories saved and synced!');
+    }
+
+    function getScopedOrdersForDate(targetDate) {
+      const scope = getEffectiveDepartmentScope();
+      return state.orders
+        .filter(o => o.outletId === state.activeOutletId && o.date === targetDate)
+        .map(order => {
+          const matchingItems = order.items.filter(line => {
+            const itemDept = line.department || order.department || 'Kitchen';
+            return scope === 'All' || itemDept === scope;
+          });
+          return { ...order, items: matchingItems };
+        })
+        .filter(order => order.items.length > 0);
     }
 
     function recalculateSupplyTally(targetDate) {
@@ -3758,10 +3772,15 @@
       document.getElementById('invoice-modal-meta').textContent = `${line.shopName} • ${order.date} • Net: ${formatMoney(line.totalPrice)}`;
       const content = document.getElementById('invoice-modal-content');
 
-      if (line.invoiceData.startsWith('data:application/pdf')) {
-        content.innerHTML = `<iframe src="${line.invoiceData}" class="w-full h-[65vh] rounded-xl border-0"></iframe>`;
+      const safeInvoice = /^(https?:\/\/|data:(image\/|application\/pdf))/i.test(line.invoiceData)
+        ? escapeHtmlAttr(line.invoiceData)
+        : '';
+      if (!safeInvoice) {
+        content.innerHTML = `<p class="text-xs text-red-500 font-semibold">Unsupported or unsafe invoice format.</p>`;
+      } else if (line.invoiceData.startsWith('data:application/pdf')) {
+        content.innerHTML = `<iframe src="${safeInvoice}" class="w-full h-[65vh] rounded-xl border-0"></iframe>`;
       } else {
-        content.innerHTML = `<img src="${line.invoiceData}" alt="Invoice" class="max-h-[70vh] w-auto rounded-xl shadow-lg object-contain" />`;
+        content.innerHTML = `<img src="${safeInvoice}" alt="Invoice" class="max-h-[70vh] w-auto rounded-xl shadow-lg object-contain" />`;
       }
       const modal = document.getElementById('invoice-modal');
       modal.classList.remove('hidden');
@@ -4029,9 +4048,11 @@
         filteredUsers = [...state.users];
       }
 
-      if (!state.selectedPermissionUserId || !filteredUsers.some(u => u.id === state.selectedPermissionUserId)) {
+      let activePermUserId = state.selectedPermissionUserId;
+      if (!activePermUserId || !filteredUsers.some(u => u.id === activePermUserId)) {
         const firstNonSuper = filteredUsers.find(u => u.role !== 'Super Admin') || filteredUsers[0];
-        state.selectedPermissionUserId = firstNonSuper ? firstNonSuper.id : null;
+        activePermUserId = firstNonSuper ? firstNonSuper.id : null;
+        state.selectedPermissionUserId = activePermUserId;
       }
 
       selectEl.innerHTML = filteredUsers.map(u => {
