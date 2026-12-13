@@ -353,7 +353,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.5.4</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.6.4</span>
         </div>
       </div>
     </aside>
@@ -1148,7 +1148,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.5.4';
+    const APP_VERSION = 'v-1.6.4';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
 
@@ -1638,6 +1638,7 @@
       orders: buildSampleOrders(),
       cancelledOrders: [],
       userPermissions: {},
+      supplyBuyerOutlets: {},
       selectedPermissionUserId: null,
       permissionUserSearch: '',
       lastSubmittedOrderId: null,
@@ -1694,6 +1695,60 @@
 
     function canAccessAdminPanel() {
       return isPrivilegedAdmin() || hasPermission('userApproval');
+    }
+
+    function ensureSupplyBuyerOutlets() {
+      if (!state.supplyBuyerOutlets || typeof state.supplyBuyerOutlets !== 'object') {
+        state.supplyBuyerOutlets = {};
+      }
+    }
+
+    function getSupplyBuyerAllowedOutletIds(user) {
+      if (!user) return [];
+      const outletIds = (state.outlets || []).map(o => o.id);
+      if (user.role === 'Super Admin' || user.role === 'Admin') {
+        return outletIds;
+      }
+      ensureSupplyBuyerOutlets();
+      const saved = Array.isArray(state.supplyBuyerOutlets[user.id]) ? state.supplyBuyerOutlets[user.id] : [];
+      const set = new Set(saved.filter(id => outletIds.includes(id)));
+      if (user.outletId && outletIds.includes(user.outletId)) {
+        set.add(user.outletId);
+      }
+      return Array.from(set);
+    }
+
+    function canUserBuySupplyForOutlet(user, outletId) {
+      if (!user || !outletId) return false;
+      if (!hasPermission('supplyBuying', user)) return false;
+      if (user.role === 'Super Admin' || user.role === 'Admin') return true;
+      return getSupplyBuyerAllowedOutletIds(user).includes(outletId);
+    }
+
+    function toggleSupplyBuyerOutletAccess(userId, outletId, isChecked) {
+      if (state.currentUser?.role !== 'Super Admin') return;
+      ensureSupplyBuyerOutlets();
+      const targetUser = state.users.find(u => u.id === userId);
+      if (!targetUser) return;
+
+      const currentSet = new Set(getSupplyBuyerAllowedOutletIds(targetUser));
+      if (isChecked) {
+        currentSet.add(outletId);
+      } else {
+        if (targetUser.outletId === outletId) {
+          showToast(`Primary outlet stays assigned to ${targetUser.name}.`, 'info');
+          currentSet.add(outletId);
+        } else {
+          currentSet.delete(outletId);
+        }
+      }
+
+      state.supplyBuyerOutlets[userId] = Array.from(currentSet);
+      saveState();
+      renderUserPermissionsManager();
+      if (state.activeView === 'purchase' && state.purchaseSubTab === 'supply') {
+        renderSupplyFulfillment();
+      }
     }
 
     function loadState() {
@@ -1808,6 +1863,7 @@
               orders: incomingOrders,
               cancelledOrders: Array.isArray(remoteState.cancelledOrders) ? remoteState.cancelledOrders : (state.cancelledOrders || []),
               userPermissions: remoteState.userPermissions || state.userPermissions || {},
+              supplyBuyerOutlets: remoteState.supplyBuyerOutlets || state.supplyBuyerOutlets || {},
               lastSubmittedOrderId: remoteState.lastSubmittedOrderId ?? state.lastSubmittedOrderId,
               activeOutletId: localOutletId,
               adminDeptScope: remoteState.adminDeptScope || state.adminDeptScope,
@@ -3255,6 +3311,11 @@
 
     function getScopedOrdersForDate(targetDate) {
       const scope = getEffectiveDepartmentScope();
+      const u = state.currentUser;
+      const allowedOutlets = (!isPrivilegedAdmin() && hasPermission('supplyBuying', u))
+        ? getSupplyBuyerAllowedOutletIds(u)
+        : [state.activeOutletId];
+      
       return state.orders
         .filter(o => o.outletId === state.activeOutletId && o.date === targetDate)
         .map(order => {
@@ -3638,6 +3699,10 @@
 
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
+      if (!canUserBuySupplyForOutlet(state.currentUser, order.outletId)) {
+        showToast('You do not have Supply Buying permission for this item\'s outlet.', 'error');
+        return;
+      }
       const line = order.items.find(l => l.lineId === lineId);
       if (!line) return;
 
@@ -4017,6 +4082,7 @@
 
       const newOutlet = { id: 'outlet-' + Date.now(), name, location: loc };
       state.outlets.push(newOutlet);
+      ensureSupplyBuyerOutlets();
       state.activeOutletId = newOutlet.id;
       saveState();
       e.target.reset();
@@ -4182,6 +4248,75 @@
           </label>
         `;
       }).join('');
+
+      ensureSupplyBuyerOutlets();
+      const supplyBuyerUsers = state.users.filter(u => {
+        const r = String(u.role || '').toLowerCase();
+        return r.includes('buyer') || r.includes('supply') || hasPermission('supplyBuying', u);
+      });
+      const outletsList = state.outlets || [];
+      const isDropdownOpen = Boolean(state.supplyBuyerMatrixDropdownOpen);
+
+      const buyerRowsHtml = supplyBuyerUsers.length === 0
+        ? `<div class="p-4 text-xs text-slate-400">No Supply Buyer users found. Create a Supply Buyer or enable Supply Buying permission on a user.</div>`
+        : supplyBuyerUsers.map(buyer => {
+            const allowedOutletIds = getSupplyBuyerAllowedOutletIds(buyer);
+            const outletChecksHtml = outletsList.map(outlet => {
+              const checked = allowedOutletIds.includes(outlet.id);
+              const isHomeOutlet = buyer.outletId === outlet.id;
+              return `
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition ${
+                  checked
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                }">
+                  <input type="checkbox"
+                    ${checked ? 'checked' : ''}
+                    onchange="toggleSupplyBuyerOutletAccess('${escapeHtmlAttr(buyer.id)}', '${escapeHtmlAttr(outlet.id)}', this.checked)"
+                    class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+                  <span>${escapeHtmlText(outlet.name)}</span>
+                  ${isHomeOutlet ? `<span class="text-[10px] opacity-75">(Assigned)</span>` : ''}
+                </label>
+              `;
+            }).join('');
+
+            return `
+              <div class="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A]">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">${escapeHtmlText(buyer.name)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtmlText(buyer.role)} • ${allowedOutletIds.length} of ${outletsList.length} outlet(s) allowed</div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${outletChecksHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      let dropdownEl = document.getElementById('super-admin-supply-buyer-outlets-dropdown');
+      if (!dropdownEl) {
+        dropdownEl = document.createElement('div');
+        dropdownEl.id = 'super-admin-supply-buyer-outlets-dropdown';
+        dropdownEl.className = 'mx-4 sm:mx-5 mb-4 sm:mb-5';
+        gridEl.insertAdjacentElement('afterend', dropdownEl);
+      }
+
+      dropdownEl.innerHTML = `
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-50/70 dark:bg-slate-900/50">
+          <button type="button"
+            onclick="state.supplyBuyerMatrixDropdownOpen = !state.supplyBuyerMatrixDropdownOpen; renderUserPermissionsManager();"
+            class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left bg-slate-100/90 dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 transition">
+            <div class="min-w-0">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Supply Buyer — Multi-Outlet Buying Access</span>
+              <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/15 text-sky-600 dark:text-sky-300">${outletsList.length} Outlets Linked</span>
+            </div>
+            <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400 shrink-0">${isDropdownOpen ? '▲ Hide' : '▼ Select'}</span>
+          </button>
+          <div class="${isDropdownOpen ? 'block' : 'hidden'}">
+            ${buyerRowsHtml}
+          </div>
+        </div>
+      `;
     }
 
     function toggleSelectedUserPermission(permKey, isChecked) {
