@@ -353,7 +353,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.6.6</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.7.6</span>
         </div>
       </div>
     </aside>
@@ -541,7 +541,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
+         <div id="top-social-share-actions" class="grid grid-cols-3 sm:flex items-center gap-1.5">
             <button type="button" onclick="shareExactOrderWhatsApp()" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               <span>WhatsApp</span>
@@ -604,10 +604,6 @@
               <span id="supply-dept-scope-pill" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold">Kitchen &amp; Bar</span>
               <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold" id="supply-unbought-stat">Not Bought: 0</span>
               <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold" id="supply-bought-stat">Bought: 0</span>
-              <span class="px-2.5 py-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">Pending Net: <span id="tally-pending-net">MVR 0.00</span></span>
-              <span class="px-2.5 py-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">Bought Net: <span id="tally-bought-net">MVR 0.00</span></span>
-              <span class="px-2.5 py-1 rounded-xl bg-[#0B192C] dark:bg-slate-300 text-white dark:text-slate-950 font-bold">Combined: <span id="tally-combined-net">MVR 0.00</span></span>
-            </div>
           </div>
 
           <div id="submitted-orders-bar" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 space-y-2">
@@ -931,7 +927,7 @@
               <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               <div class="flex-1 min-w-0">
                 <label for="od-date-filter" class="block text-[10px] font-bold uppercase text-slate-400">Select Date</label>
-                <input type="date" id="od-date-filter" onchange="renderOrderDetailPage()" class="w-full bg-transparent text-xs font-bold text-slate-900 dark:text-white outline-none" />
+               <input type="date" id="od-date-filter" onchange="state.orderDetailPage = 1; renderOrderDetailPage()" class="w-full bg-transparent text-xs font-bold text-slate-900 dark:text-white outline-none" />
               </div>
               <button type="button" id="od-clear-date-btn" onclick="clearOrderDetailDate()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-[11px] font-bold shrink-0">All Dates</button>
             </div>
@@ -940,7 +936,7 @@
               <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <div class="flex-1 min-w-0">
                 <label for="od-product-search" class="block text-[10px] font-bold uppercase text-slate-400">Search Product</label>
-                <input type="text" id="od-product-search" oninput="renderOrderDetailPage()" placeholder="Type product name to filter list..." class="w-full bg-transparent text-xs font-semibold text-slate-900 dark:text-white placeholder-slate-400 outline-none" />
+               <input type="text" id="od-product-search" oninput="state.orderDetailPage = 1; renderOrderDetailPage()" placeholder="Type product name to filter list..." class="w-full bg-transparent text-xs font-semibold text-slate-900 dark:text-white placeholder-slate-400 outline-none" />
               </div>
               <button type="button" id="od-clear-search-btn" onclick="clearOrderDetailSearch()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-[11px] font-bold shrink-0">Clear</button>
             </div>
@@ -970,6 +966,7 @@
               <tbody id="od-list-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
             </table>
           </div>
+          <div id="od-pagination-bar"></div>
         </div>
       </section>
 
@@ -1159,7 +1156,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.6.6';
+    const APP_VERSION = 'v-1.7.6';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
 
@@ -2022,6 +2019,7 @@
             orders: trimmedOrders,
             cancelledOrders: state.cancelledOrders,
             userPermissions: state.userPermissions,
+            supplyBuyerOutlets: state.supplyBuyerOutlets,
             lastSubmittedOrderId: state.lastSubmittedOrderId
           });
         }
@@ -2596,7 +2594,7 @@
       showToast(`Switched to ${getActiveOutlet().name}`);
     }
 
-    function navigateTo(view) {
+   function navigateTo(view, fromPopState = false) {
       if (view === 'admin' && !canAccessAdminPanel()) {
         showToast('Access restricted by Super Admin permissions.', 'error');
         return;
@@ -2605,9 +2603,15 @@
         showToast('Products Photo, Name & Catalog Manager permission is disabled for your account.', 'error');
         return;
       }
+      if (!fromPopState && window.history && window.history.pushState) {
+        if (view === 'dashboard') {
+          window.history.replaceState({ view: 'dashboard' }, '', '#dashboard');
+        } else if (state.activeView !== view) {
+          window.history.pushState({ view }, '', `#${view}`);
+        }
+      }
       state.activeView = view;
       closeDrawer();
-
       ['dashboard', 'purchase', 'settings', 'catalog-manager', 'order-detail', 'payment-breakdown', 'admin', 'help'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== view);
@@ -2935,9 +2939,13 @@
         document.getElementById('purchase-catalog-panel').classList.add('hidden');
         document.getElementById('purchase-supply-panel').classList.remove('hidden');
       }
-      const topActions = document.getElementById('top-requisition-actions');
+     const topActions = document.getElementById('top-requisition-actions');
       if (topActions) {
         topActions.classList.toggle('hidden', !canCreatePurchaseOrder || state.purchaseSubTab !== 'catalog');
+      }
+      const socialShareActions = document.getElementById('top-social-share-actions');
+      if (socialShareActions) {
+        socialShareActions.classList.toggle('hidden', state.purchaseSubTab === 'supply');
       }
 
       if (state.purchaseSubTab === 'catalog') {
@@ -3135,12 +3143,19 @@
     function clearOrderDetailDate() {
       const el = document.getElementById('od-date-filter');
       if (el) el.value = '';
+      state.orderDetailPage = 1;
       renderOrderDetailPage();
     }
 
-   function clearOrderDetailSearch() {
+    function clearOrderDetailSearch() {
       const el = document.getElementById('od-product-search');
       if (el) el.value = '';
+      state.orderDetailPage = 1;
+      renderOrderDetailPage();
+    }
+
+    function setOrderDetailPage(pageNum) {
+      state.orderDetailPage = Math.max(1, Number(pageNum) || 1);
       renderOrderDetailPage();
     }
 
@@ -3256,9 +3271,14 @@
     }
 
     function renderOrderDetailPage() {
-      const outlet = getActiveOutlet();
+     const outlet = getActiveOutlet();
       const scope = getEffectiveDepartmentScope();
-      const selectedDate = document.getElementById('od-date-filter')?.value || '';
+      const dateInputEl = document.getElementById('od-date-filter');
+      if (dateInputEl && !dateInputEl.dataset.initialized) {
+        dateInputEl.value = todayISO();
+        dateInputEl.dataset.initialized = 'true';
+      }
+      const selectedDate = dateInputEl?.value || '';
       const searchQ = (document.getElementById('od-product-search')?.value || '').trim().toLowerCase();
 
       const outletPill = document.getElementById('od-outlet-pill');
@@ -3322,12 +3342,21 @@
       const tbody = document.getElementById('od-list-tbody');
       if (!tbody) return;
 
+     const paginationBar = document.getElementById('od-pagination-bar');
       if (rows.length === 0) {
+        state.orderDetailPage = 1;
         tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-10 text-center text-xs text-slate-400">No brought or submitted items found for the selected filter.</td></tr>`;
+        if (paginationBar) paginationBar.innerHTML = '';
         return;
       }
 
-      tbody.innerHTML = rows.map(r => {
+      const pageSize = 10;
+      const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+      const currentPage = Math.min(Math.max(1, Number(state.orderDetailPage) || 1), totalPages);
+      state.orderDetailPage = currentPage;
+      const pageRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+      tbody.innerHTML = pageRows.map(r => {
         const deptBadge = r.department === 'Bar'
           ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 text-[9px] font-extrabold uppercase">Bar</span>`
           : `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[9px] font-extrabold uppercase">Kitchen</span>`;
@@ -3357,6 +3386,29 @@
           </tr>
         `;
       }).join('');
+      if (paginationBar) {
+        if (totalPages <= 1) {
+          paginationBar.innerHTML = '';
+        } else {
+          const btns = [];
+          for (let p = 1; p <= totalPages; p++) {
+            const isActive = p === currentPage;
+            btns.push(`<button type="button" onclick="setOrderDetailPage(${p})" class="min-w-[26px] h-7 px-2 rounded-lg text-xs font-extrabold transition ${
+              isActive
+                ? 'bg-[#0B192C] text-white dark:bg-slate-200 dark:text-slate-950 shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+            }">${p}</button>`);
+            if (p < totalPages) btns.push(`<span class="text-[11px] font-bold text-slate-400 select-none">-</span>`);
+          }
+          const nextPage = currentPage < totalPages ? currentPage + 1 : 1;
+          paginationBar.innerHTML = `
+            <div class="px-4 py-2.5 bg-slate-50/90 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-1">
+              ${btns.join('')}
+              <button type="button" onclick="setOrderDetailPage(${nextPage})" aria-label="Next page" class="ml-1 min-w-[26px] h-7 px-1.5 rounded-lg text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:bg-sky-500/10 transition flex items-center justify-center">&gt;</button>
+            </div>
+          `;
+        }
+      }
     }
 
     // -------------------------------------------------------------------------
@@ -4139,8 +4191,13 @@
       if (privileged) {
         const outletsList = document.getElementById('settings-outlets-list');
         outletsList.innerHTML = state.outlets.map(o => `
-          <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-            ${escapeHtmlText(o.name)}
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            <span>${escapeHtmlText(o.name)}</span>
+            ${state.outlets.length > 1 ? `
+              <button type="button" onclick="confirmDeleteOutlet('${escapeHtmlAttr(o.id)}')" title="Delete ${escapeHtmlAttr(o.name)}" class="px-1.5 py-0.5 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-600 hover:text-white text-[10px] font-extrabold transition">
+                Delete
+              </button>
+            ` : ''}
           </span>
         `).join('');
       }
@@ -4169,6 +4226,51 @@
       populateOutletDropdowns();
       renderSettingsView();
       showToast(`Outlet "${name}" created`);
+    }
+    function confirmDeleteOutlet(outletId) {
+      if (!isPrivilegedAdmin()) return;
+      if (state.outlets.length <= 1) {
+        showToast('Cannot delete the last remaining outlet.', 'error');
+        return;
+      }
+      const outlet = state.outlets.find(o => o.id === outletId);
+      if (!outlet) return;
+
+      openModal(
+        'Delete Outlet',
+        `<p>Are you sure you want to delete <strong>${escapeHtmlText(outlet.name)}</strong>? Existing users assigned to it will be kept and pointed to the remaining default outlet.</p>`,
+        `
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="deleteOutlet('${escapeHtmlAttr(outletId)}')" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Delete Outlet</button>
+        `
+      );
+    }
+
+    function deleteOutlet(outletId) {
+      if (!isPrivilegedAdmin()) return;
+      if (state.outlets.length <= 1) return;
+      const target = state.outlets.find(o => o.id === outletId);
+      if (!target) return;
+
+      state.outlets = state.outlets.filter(o => o.id !== outletId);
+      const fallbackId = state.outlets[0].id;
+
+      if (state.activeOutletId === outletId) state.activeOutletId = fallbackId;
+      if (state.supplyMarketOutletId === outletId) state.supplyMarketOutletId = fallbackId;
+
+      if (state.supplyBuyerOutlets && typeof state.supplyBuyerOutlets === 'object') {
+        Object.keys(state.supplyBuyerOutlets).forEach(uid => {
+          if (Array.isArray(state.supplyBuyerOutlets[uid])) {
+            state.supplyBuyerOutlets[uid] = state.supplyBuyerOutlets[uid].filter(id => id !== outletId);
+          }
+        });
+      }
+
+      saveState();
+      closeModal();
+      populateOutletDropdowns();
+      renderSettingsView();
+      showToast(`Outlet "${target.name}" deleted`);
     }
 
     // -------------------------------------------------------------------------
@@ -4938,6 +5040,15 @@
     // -------------------------------------------------------------------------
     // BOOTSTRAP
     // -------------------------------------------------------------------------
+   window.addEventListener('popstate', (event) => {
+      if (!state.currentUser) return;
+      const targetView = (event.state && event.state.view) ? event.state.view : 'dashboard';
+      if (state.activeView !== 'dashboard') {
+        navigateTo('dashboard', true);
+      } else if (targetView !== 'dashboard') {
+        navigateTo(targetView, true);
+      }
+    });
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyTheme();
