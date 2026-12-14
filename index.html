@@ -600,10 +600,25 @@
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-2 text-[11px] flex-wrap">
+            <div class="flex items-center gap-2 text-[11px] flex-wrap ml-auto">
               <span id="supply-dept-scope-pill" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold">Kitchen &amp; Bar</span>
               <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold" id="supply-unbought-stat">Not Bought: 0</span>
               <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold" id="supply-bought-stat">Bought: 0</span>
+
+              <div class="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700 flex-wrap">
+                <div class="px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                  <div class="text-[9px] font-bold uppercase text-amber-600 dark:text-amber-300">Pending Net</div>
+                  <div id="tally-pending-net" class="text-xs font-extrabold text-slate-900 dark:text-white">MVR 0.00</div>
+                </div>
+                <div class="px-2.5 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                  <div class="text-[9px] font-bold uppercase text-emerald-600 dark:text-emerald-300">Bought Net</div>
+                  <div id="tally-bought-net" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">MVR 0.00</div>
+                </div>
+                <div class="px-3 py-1 rounded-xl bg-[#0B192C] text-white dark:bg-slate-200 dark:text-slate-950 shadow-xs">
+                  <div class="text-[9px] font-bold uppercase opacity-75">Total Tally</div>
+                  <div id="tally-combined-net" class="text-xs font-extrabold">MVR 0.00</div>
+                </div>
+              </div>
             </div>
             </div>
 
