@@ -1999,6 +1999,7 @@
         orders: state.orders,
         cancelledOrders: state.cancelledOrders,
         userPermissions: state.userPermissions,
+        supplyBuyerOutlets: state.supplyBuyerOutlets,
         lastSubmittedOrderId: state.lastSubmittedOrderId
       });
 
@@ -3480,7 +3481,12 @@
       });
 
       const combined = pendingNetTotal + boughtNetTotal;
-  
+      const pendingEl = document.getElementById('tally-pending-net');
+      const boughtEl = document.getElementById('tally-bought-net');
+      const combinedEl = document.getElementById('tally-combined-net');
+      if (pendingEl) pendingEl.textContent = formatMoney(pendingNetTotal);
+      if (boughtEl) boughtEl.textContent = formatMoney(boughtNetTotal);
+      if (combinedEl) combinedEl.textContent = formatMoney(combined);
     }
     function ensureSupplyPages() {
       if (!state.supplyPages || typeof state.supplyPages !== 'object') {
@@ -4551,13 +4557,16 @@
 
     function saveSelectedUserPermissions() {
       if (state.currentUser?.role !== 'Super Admin') return;
+      ensureAllUserPermissions();
+      ensureSupplyBuyerOutlets();
       const targetUser = state.users.find(u => u.id === state.selectedPermissionUserId);
       if (!targetUser) return;
 
       saveState();
       syncShellAccessControls();
       updateAdminNotificationBadges();
-      showToast(`Permissions saved for ${targetUser.name}`);
+      renderUserPermissionsManager();
+      showToast(`Permissions & multi-outlet access saved for ${targetUser.name}`);
     }
 
     function approveUser(userId) {
