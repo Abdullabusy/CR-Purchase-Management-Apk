@@ -605,6 +605,7 @@
               <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold" id="supply-unbought-stat">Not Bought: 0</span>
               <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold" id="supply-bought-stat">Bought: 0</span>
           </div>
+            </div>
 
           <div id="submitted-orders-bar" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 space-y-2">
             <div class="text-[11px] font-bold uppercase text-slate-400">Submitted Orders on Selected Date (Tap to Share Exact List)</div>
@@ -3498,19 +3499,6 @@
       }
 
       return state.orders
-        .filter(o => o.outletId === selectedMarketOutletId && o.date === targetDate)function getScopedOrdersForDate(targetDate) {
-      const scope = getEffectiveDepartmentScope();
-      const u = state.currentUser;
-      const selectedMarketOutletId = getSupplyMarketOutletId();
-
-      if (!isPrivilegedAdmin() && hasPermission('supplyBuying', u)) {
-        const allowedOutlets = getSupplyBuyerAllowedOutletIds(u);
-        if (!allowedOutlets.includes(selectedMarketOutletId)) {
-          return [];
-        }
-      }
-
-      return state.orders
         .filter(o => o.outletId === selectedMarketOutletId && o.date === targetDate)
         .map(order => {
           const matchingItems = order.items.filter(line => {
@@ -3520,6 +3508,7 @@
           return { ...order, items: matchingItems };
         })
         .filter(order => order.items.length > 0);
+    }
     }
 
     function recalculateSupplyTally(targetDate) {
