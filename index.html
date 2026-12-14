@@ -2984,6 +2984,20 @@
         document.getElementById('purchase-catalog-panel').classList.add('hidden');
         document.getElementById('purchase-supply-panel').classList.remove('hidden');
       }
+
+      if (state.purchaseSubTab === 'supply') {
+        const marketOutletId = getSupplyMarketOutletId();
+        const targetDate = document.getElementById('supply-date-filter')?.value || todayISO();
+        let marketPending = 0;
+        state.orders
+          .filter(o => o.outletId === marketOutletId && o.date === targetDate)
+          .forEach(o => o.items.forEach(it => {
+            const itemDept = it.department || o.department || 'Kitchen';
+            if (scope !== 'All' && itemDept !== scope) return;
+            if (it.status !== 'submitted') marketPending++;
+          }));
+        document.getElementById('pending-supply-pill').textContent = marketPending;
+      }
      const topActions = document.getElementById('top-requisition-actions');
       if (topActions) {
         topActions.classList.toggle('hidden', !canCreatePurchaseOrder || state.purchaseSubTab !== 'catalog');
@@ -3646,8 +3660,12 @@
         });
       });
 
-      document.getElementById('supply-unbought-stat').textContent = `Not Bought: ${pendingLines.length}`;
+     document.getElementById('supply-unbought-stat').textContent = `Not Bought: ${pendingLines.length}`;
       document.getElementById('supply-bought-stat').textContent = `Bought: ${completedLines.length}`;
+      const supplyMarketPill = document.getElementById('pending-supply-pill');
+      if (supplyMarketPill) {
+        supplyMarketPill.textContent = pendingLines.length;
+      }
 
       const clearAllBtn = document.getElementById('btn-clear-all-pending');
       if (clearAllBtn) {
