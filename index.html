@@ -1829,16 +1829,10 @@
       }
       state.supplyMarketOutletId = outletId;
       state.supplyPages = { completed: 1, cancelled: 1 };
-      try {
-        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          ...existing,
-          supplyMarketOutletId: state.supplyMarketOutletId
-        }));
-      } catch (e) {
-        console.warn('Market outlet save warning:', e);
-      }
+      saveState();
       renderSupplyFulfillment();
+      const targetDate = document.getElementById('supply-date-filter')?.value || todayISO();
+      recalculateSupplyTally(targetDate);
       const outletObj = state.outlets.find(o => o.id === outletId);
       if (outletObj) showToast(`Market outlet: ${outletObj.name}`);
     }
@@ -1992,22 +1986,23 @@
 
             try {
               localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                currentUser: state.currentUser,
-                activeOutletId: state.activeOutletId,
-                adminDeptScope: state.adminDeptScope,
-                theme: state.theme,
-                lang: state.lang,
-                currency: state.currency,
-                outlets: state.outlets,
-                users: state.users,
-                catalog: state.catalog,
-                customCategories: state.customCategories,
-                orders: state.orders,
-                cancelledOrders: state.cancelledOrders,
-                userPermissions: state.userPermissions,
-                supplyBuyerOutlets: state.supplyBuyerOutlets,
-                lastSubmittedOrderId: state.lastSubmittedOrderId
-              }));
+          currentUser: state.currentUser,
+          activeOutletId: state.activeOutletId,
+          supplyMarketOutletId: state.supplyMarketOutletId,
+          adminDeptScope: state.adminDeptScope,
+          theme: state.theme,
+          lang: state.lang,
+          currency: state.currency,
+          outlets: state.outlets,
+          users: state.users,
+          catalog: state.catalog,
+          customCategories: state.customCategories,
+          orders: state.orders,
+          cancelledOrders: state.cancelledOrders,
+          userPermissions: state.userPermissions,
+          supplyBuyerOutlets: state.supplyBuyerOutlets,
+          lastSubmittedOrderId: state.lastSubmittedOrderId
+          }));
             } catch (e) {
               console.warn("Storage sync warning:", e);
             }
@@ -3521,24 +3516,30 @@
     }
 
     function recalculateSupplyTally(targetDate = (document.getElementById('supply-date-filter')?.value || todayISO())) {
-      const scopedOrders = getScopedOrdersForDate(targetDate);
+      const marketOutletId = getSupplyMarketOutletId();
+      const scope = getEffectiveDepartmentScope();
       let pendingNetTotal = 0;
       let boughtNetTotal = 0;
 
-      scopedOrders.forEach(order => {
-        order.items.forEach(line => {
-          if (line.status === 'submitted') {
-            boughtNetTotal += Number(line.totalPrice) || 0;
-          } else {
-            const edit = state.supplyEdits?.[line.lineId];
-            const hasDraftPrice = edit && edit.netPrice !== undefined && edit.netPrice !== '';
-            const netPrice = hasDraftPrice
-              ? (Number(edit.netPrice) || 0)
-              : (Number(line.totalPrice) || 0);
-            pendingNetTotal += netPrice;
-          }
+      state.orders
+        .filter(o => o.outletId === marketOutletId && o.date === targetDate)
+        .forEach(order => {
+          order.items.forEach(line => {
+            const itemDept = line.department || order.department || 'Kitchen';
+            if (scope !== 'All' && itemDept !== scope) return;
+
+            if (line.status === 'submitted') {
+              boughtNetTotal += Number(line.totalPrice) || 0;
+            } else {
+              const edit = state.supplyEdits?.[line.lineId];
+              const hasDraftPrice = edit && edit.netPrice !== undefined && edit.netPrice !== '';
+              const netPrice = hasDraftPrice
+                ? (Number(edit.netPrice) || 0)
+                : (Number(line.totalPrice) || 0);
+              pendingNetTotal += netPrice;
+            }
+          });
         });
-      });
 
       const combined = pendingNetTotal + boughtNetTotal;
       const pendingEl = document.getElementById('tally-pending-net');
