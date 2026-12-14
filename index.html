@@ -1829,6 +1829,15 @@
       }
       state.supplyMarketOutletId = outletId;
       state.supplyPages = { completed: 1, cancelled: 1 };
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ...existing,
+          supplyMarketOutletId: state.supplyMarketOutletId
+        }));
+      } catch (e) {
+        console.warn('Market outlet save warning:', e);
+      }
       renderSupplyFulfillment();
       const outletObj = state.outlets.find(o => o.id === outletId);
       if (outletObj) showToast(`Market outlet: ${outletObj.name}`);
@@ -2565,8 +2574,9 @@
       populateOutletDropdowns();
       updateDeptScopeUI();
 
-      const supplyDateInput = document.getElementById('supply-date-filter');
-      if (supplyDateInput && !supplyDateInput.value) supplyDateInput.value = todayISO();
+      const dateInput = document.getElementById('supply-date-filter');
+      if (dateInput && !dateInput.value) dateInput.value = todayISO();
+      const targetDate = (dateInput && dateInput.value) || todayISO();
 
       document.getElementById('settings-currency-select').value = state.currency;
       document.getElementById('acc-currency-preview').textContent = state.currency;
@@ -3510,7 +3520,7 @@
         .filter(order => order.items.length > 0);
     }
 
-    function recalculateSupplyTally(targetDate) {
+    function recalculateSupplyTally(targetDate = (document.getElementById('supply-date-filter')?.value || todayISO())) {
       const scopedOrders = getScopedOrdersForDate(targetDate);
       let pendingNetTotal = 0;
       let boughtNetTotal = 0;
@@ -3520,8 +3530,9 @@
           if (line.status === 'submitted') {
             boughtNetTotal += Number(line.totalPrice) || 0;
           } else {
-            const edit = state.supplyEdits[line.lineId];
-            const netPrice = edit && edit.netPrice !== undefined
+            const edit = state.supplyEdits?.[line.lineId];
+            const hasDraftPrice = edit && edit.netPrice !== undefined && edit.netPrice !== '';
+            const netPrice = hasDraftPrice
               ? (Number(edit.netPrice) || 0)
               : (Number(line.totalPrice) || 0);
             pendingNetTotal += netPrice;
