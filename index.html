@@ -1733,10 +1733,26 @@
       return getSupplyBuyerAllowedOutletIds(user).includes(outletId);
     }
 
+    function isPurchaserOnlyUser(user = state.currentUser) {
+      if (!user) return false;
+      if (isPrivilegedAdmin()) return false;
+      return !hasPermission('supplyBuying', user);
+    }
+
     function getSupplyMarketOutletId() {
       const u = state.currentUser;
       const outletsList = state.outlets || [];
       if (!outletsList.length) return state.activeOutletId;
+
+      // All Purchaser-only users are strictly locked to their own assigned outlet
+      if (isPurchaserOnlyUser(u)) {
+        const lockedId = (u?.outletId && outletsList.some(o => o.id === u.outletId))
+          ? u.outletId
+          : state.activeOutletId;
+        state.activeOutletId = lockedId;
+        state.supplyMarketOutletId = lockedId;
+        return lockedId;
+      }
 
       if (!isPrivilegedAdmin() && hasPermission('supplyBuying', u)) {
         const allowedIds = getSupplyBuyerAllowedOutletIds(u);
@@ -1759,10 +1775,32 @@
     }
 
     function populateSupplyMarketOutletDropdown() {
+      const wrap = document.getElementById('supply-outlet-selector-wrap');
       const sel = document.getElementById('supply-market-outlet-select');
+      const u = state.currentUser;
+
+      // Hide outlet dropdown completely for Purchaser-only users
+      if (isPurchaserOnlyUser(u)) {
+        if (wrap) {
+          wrap.classList.add('hidden');
+          wrap.classList.remove('flex');
+        }
+        const lockedId = getSupplyMarketOutletId();
+        if (sel) {
+          const lockedOutlet = state.outlets.find(o => o.id === lockedId) || getActiveOutlet();
+          sel.innerHTML = `<option value="${escapeHtmlAttr(lockedOutlet.id)}" class="text-slate-900">${escapeHtmlText(lockedOutlet.name)}</option>`;
+          sel.value = lockedOutlet.id;
+          sel.disabled = true;
+        }
+        return;
+      }
+
+      if (wrap) {
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
+      }
       if (!sel) return;
 
-      const u = state.currentUser;
       const allOutlets = state.outlets || [];
       const isMultiBuyer = !isPrivilegedAdmin() && hasPermission('supplyBuying', u);
       const allowedIds = isMultiBuyer ? getSupplyBuyerAllowedOutletIds(u) : allOutlets.map(o => o.id);
@@ -3121,9 +3159,13 @@
       const orderDept = deptsPresent.length === 1 ? deptsPresent[0] : 'Kitchen & Bar';
       const newOrderId = 'po-' + Date.now();
 
+      const orderOutletId = (!isPrivilegedAdmin() && state.currentUser?.outletId)
+        ? state.currentUser.outletId
+        : state.activeOutletId;
+
       state.orders.unshift({
         id: newOrderId,
-        outletId: state.activeOutletId,
+        outletId: orderOutletId,
         department: orderDept,
         date: todayISO(),
         timestamp: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -3438,6 +3480,25 @@
     }
 
    function getScopedOrdersForDate(targetDate) {
+      const scope = getEffectiveDepartmentScope();
+      const u = state.currentUser;
+      const selectedMarketOutletId = isPurchaserOnlyUser(u) && u?.outletId
+        ? u.outletId
+        : getSupplyMarketOutletId();
+
+      if (isPurchaserOnlyUser(u) && u?.outletId && selectedMarketOutletId !== u.outletId) {
+        return [];
+      }
+
+      if (!isPrivilegedAdmin() && hasPermission('supplyBuying', u)) {
+        const allowedOutlets = getSupplyBuyerAllowedOutletIds(u);
+        if (!allowedOutlets.includes(selectedMarketOutletId)) {
+          return [];
+        }
+      }
+
+      return state.orders
+        .filter(o => o.outletId === selectedMarketOutletId && o.date === targetDate)function getScopedOrdersForDate(targetDate) {
       const scope = getEffectiveDepartmentScope();
       const u = state.currentUser;
       const selectedMarketOutletId = getSupplyMarketOutletId();
@@ -4514,9 +4575,18 @@
 
       const current = getUserEffectivePermissions(targetUser);
       state.userPermissions[targetUser.id] = {
-        ...current,
+        orderCancel: Boolean(current.orderCancel),
+        purchaseKitchen: Boolean(current.purchaseKitchen),
+        purchaseBar: Boolean(current.purchaseBar),
+        supplyBuying: Boolean(current.supplyBuying),
+        catalogManager: Boolean(current.catalogManager),
+        userApproval: Boolean(current.userApproval),
         [permKey]: Boolean(isChecked)
       };
+
+      if (permKey === 'supplyBuying' && state.supplyMarketOutletId) {
+        state.supplyMarketOutletId = targetUser.outletId || state.activeOutletId;
+      }
 
       if (state.currentUser.id === targetUser.id) {
         syncShellAccessControls();
@@ -4555,18 +4625,32 @@
       showToast(`Applied "${mode}" preset for ${targetUser.name}`);
     }
 
-    function saveSelectedUserPermissions() {
+    async function saveSelectedUserPermissions() {
       if (state.currentUser?.role !== 'Super Admin') return;
       ensureAllUserPermissions();
       ensureSupplyBuyerOutlets();
+
       const targetUser = state.users.find(u => u.id === state.selectedPermissionUserId);
       if (!targetUser) return;
 
-      saveState();
+      // Normalize all permission booleans for every user before persisting
+      state.users.forEach(u => {
+        const eff = getUserEffectivePermissions(u);
+        state.userPermissions[u.id] = {
+          orderCancel: Boolean(eff.orderCancel),
+          purchaseKitchen: Boolean(eff.purchaseKitchen),
+          purchaseBar: Boolean(eff.purchaseBar),
+          supplyBuying: Boolean(eff.supplyBuying),
+          catalogManager: Boolean(eff.catalogManager),
+          userApproval: Boolean(eff.userApproval)
+        };
+      });
+
+      await saveState();
       syncShellAccessControls();
       updateAdminNotificationBadges();
       renderUserPermissionsManager();
-      showToast(`Permissions & multi-outlet access saved for ${targetUser.name}`);
+      showToast(`Permissions saved for ${targetUser.name}`);
     }
 
     function approveUser(userId) {
