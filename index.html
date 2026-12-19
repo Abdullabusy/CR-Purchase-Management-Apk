@@ -1993,21 +1993,21 @@
             state.catalog = Array.from(remoteCatalogMap.values());
             if (state.currentUser && typeof renderCurrentView === "function") renderCurrentView();
           }
+        }, (err) => {
+          console.warn("Firestore catalog listener error:", err);
         });
-    }
-            const fsBadge = document.getElementById("firestore-status-badge");
-            if (fsBadge) fsBadge.textContent = "Connected to cr-daily (Live Sync Active)";
 
-            if (state.currentUser && typeof renderCurrentView === "function") {
-              syncShellAccessControls();
-              updateAdminNotificationBadges();
-              populateOutletDropdowns();
-              renderCurrentView();
-            }
-          } finally {
-            isApplyingRemoteSync = false;
-          }
-        
+        const fsBadge = document.getElementById("firestore-status-badge");
+        if (fsBadge) fsBadge.textContent = "Connected to cr-daily (Live Sync Active)";
+      } catch (err) {
+        console.warn("Firestore init failed:", err);
+        const fsBadge = document.getElementById("firestore-status-badge");
+        if (fsBadge) fsBadge.textContent = "Offline Mode (Local Storage Saved)";
+      } finally {
+        isApplyingRemoteSync = false;
+      }
+    }
+
     function splitIntoChunks(str, size = MEDIA_CHUNK_SIZE) {
       const chunks = [];
       for (let i = 0; i < str.length; i += size) chunks.push(str.slice(i, i + size));
@@ -2093,12 +2093,12 @@
             photoUrl: item.photoUrl && item.photoUrl.startsWith('http') ? item.photoUrl : ''
           }, { merge: true });
         }
-      } catch (err) {
-        console.error("Firestore push failed:", err);
-        showToast("Cloud sync failed: " + (err.message || "check connection/rules"), "error");
+     } catch (err) {
+        console.warn("Firestore init failed:", err);
+        const fsBadge = document.getElementById("firestore-status-badge");
+        if (fsBadge) fsBadge.textContent = "Offline Mode (Local Storage Saved)";
       } finally {
-        pendingLocalWritesCount = Math.max(0, pendingLocalWritesCount - 1);
-        lastLocalWriteTimestamp = Date.now();
+        isApplyingRemoteSync = false;
       }
     }
 
