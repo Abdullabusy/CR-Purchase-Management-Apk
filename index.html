@@ -1994,11 +1994,7 @@
             if (state.currentUser && typeof renderCurrentView === "function") renderCurrentView();
           }
         });
-      } catch (err) {
-        console.warn("Firestore init failed:", err);
-      }
     }
-
             const fsBadge = document.getElementById("firestore-status-badge");
             if (fsBadge) fsBadge.textContent = "Connected to cr-daily (Live Sync Active)";
 
@@ -2011,17 +2007,7 @@
           } finally {
             isApplyingRemoteSync = false;
           }
-        }, (err) => {
-          console.warn("Firestore listener error:", err);
-          const fsBadge = document.getElementById("firestore-status-badge");
-          if (fsBadge) fsBadge.textContent = "Offline Mode (Local Storage Saved)";
-        });
-      } catch (err) {
-        console.warn("Firestore init failed:", err);
-        const fsBadge = document.getElementById("firestore-status-badge");
-        if (fsBadge) fsBadge.textContent = "Offline Mode (Local Storage Saved)";
-      }
-    }
+        
     function splitIntoChunks(str, size = MEDIA_CHUNK_SIZE) {
       const chunks = [];
       for (let i = 0; i < str.length; i += size) chunks.push(str.slice(i, i + size));
