@@ -2018,6 +2018,8 @@
         });
       } catch (err) {
         console.warn("Firestore init failed:", err);
+        const fsBadge = document.getElementById("firestore-status-badge");
+        if (fsBadge) fsBadge.textContent = "Offline Mode (Local Storage Saved)";
       }
     }
     function splitIntoChunks(str, size = MEDIA_CHUNK_SIZE) {
