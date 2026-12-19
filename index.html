@@ -65,6 +65,9 @@
     .drawer-enter { transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #left-drawer.drawer-enter {
+      will-change: transform;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-[#060C1A] dark:text-slate-100 transition-colors duration-200 min-h-screen antialiased">
@@ -294,8 +297,8 @@
     <!-- COMPACT ADAPTIVE HAMBURGER DRAWER                                     -->
     <!-- ===================================================================== -->
     <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm"></div>
-    <aside id="left-drawer" class="fixed top-0 left-0 z-50 w-fit min-w-[220px] max-w-[82vw] h-auto max-h-[100dvh] rounded-br-3xl bg-white dark:bg-[#0B192C] border-r border-b border-slate-200 dark:border-slate-700 shadow-2xl transform -translate-x-full drawer-enter flex flex-col overflow-y-auto safe-top">
-      <div class="p-3">
+   <aside id="left-drawer" class="fixed top-0 left-0 z-50 w-fit min-w-[220px] max-w-[82vw] h-[100dvh] rounded-r-3xl bg-white dark:bg-[#0B192C] border-r border-slate-200 dark:border-slate-700 shadow-2xl transform -translate-x-full drawer-enter flex flex-col justify-between overflow-hidden safe-top safe-bottom">
+      <div class="p-3 flex-1 min-h-0 overflow-y-auto">
         <!-- Compact Drawer Profile Header -->
         <div class="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-slate-200 dark:border-slate-800">
           <button type="button" onclick="openProfileModal()" class="flex items-center gap-2 min-w-0 text-left hover:opacity-90">
@@ -344,16 +347,16 @@
           </button>
         </nav>
       </div>
-      
-      <!-- Compact Bottom Logout & Version Section -->
-      <div class="p-3 pt-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 rounded-br-3xl space-y-2">
+
+      <!-- Bottom Logout & Version Section (Pinned to Screen Bottom) -->
+      <div class="p-3 pt-2.5 shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/60 rounded-r-3xl space-y-2">
         <button type="button" onclick="logoutUser()" class="w-full py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           <span data-i18n="navLogout">Logout</span>
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.7.6</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800/90 text-slate-600 dark:text-slate-400 [text-shadow:0_1px_1px_rgba(0,0,0,0.22)] dark:[text-shadow:0_1px_2px_rgba(0,0,0,0.75)] font-mono">v1.7.6</span>
         </div>
       </div>
     </aside>
@@ -1157,7 +1160,7 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v-1.7.6';
+    const APP_VERSION = 'v1.7.6';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
 
@@ -1906,6 +1909,12 @@
     let isApplyingRemoteSync = false;
     let pendingLocalWritesCount = 0;
     let lastLocalWriteTimestamp = 0;
+    const MEDIA_CHUNK_SIZE = 500000; // ~500 KB per Firestore doc (safely under 1 MiB)
+    const remoteOrdersMap = new Map();
+    const remoteCatalogMap = new Map();
+    const mediaCache = new Map();
+    let unsubscribeOrders = null;
+    let unsubscribeCatalog = null;
 
     function initLiveFirestoreSync() {
       try {
@@ -1921,91 +1930,74 @@
         const docRef = firestoreDb.collection("cr_coffee_residence").doc("shared_state");
 
         docRef.get().then((initialSnap) => {
-          if (!initialSnap.exists) {
-            pushStateToCloud();
-          }
-        }).catch((err) => {
-          console.warn("Firestore initial check:", err);
-        });
+          if (!initialSnap.exists) pushStateToCloud();
+        }).catch((err) => console.warn("Firestore initial check:", err));
 
         docRef.onSnapshot((snap) => {
-          if (!snap.exists) {
-            pushStateToCloud();
-            return;
-          }
-
-          if (snap.metadata && snap.metadata.hasPendingWrites) return;
+          if (!snap.exists || snap.metadata?.hasPendingWrites) return;
           if (pendingLocalWritesCount > 0 || (Date.now() - lastLocalWriteTimestamp) < 2500) return;
 
-          const data = snap.data();
-          if (!data || !data.payload) return;
-
+          const meta = snap.data() || {};
           isApplyingRemoteSync = true;
           try {
-            const remoteState = JSON.parse(data.payload);
             const localCurrentUser = state.currentUser;
             const localOutletId = localCurrentUser && !isPrivilegedAdmin() && localCurrentUser.outletId
-              ? localCurrentUser.outletId
-              : state.activeOutletId;
-
-            let incomingOrders = Array.isArray(remoteState.orders) ? remoteState.orders : state.orders;
-
-            const cloudPurgeKey = 'cr_cloud_pending_purged_v1';
-            if (!localStorage.getItem(cloudPurgeKey)) {
-              const { cleanedOrders, removedCount } = stripAllPendingAcrossOutlets(incomingOrders);
-              incomingOrders = cleanedOrders;
-              localStorage.setItem(cloudPurgeKey, 'true');
-              if (removedCount > 0) {
-                state.orders = incomingOrders;
-                setTimeout(() => pushStateToCloud(), 200);
-              }
-            }
-
-            const updatedUsers = remoteState.users || state.users;
-            const syncedCurrentUser = localCurrentUser
-              ? (updatedUsers.find(u => u.id === localCurrentUser.id) || localCurrentUser)
-              : (remoteState.currentUser || null);
+              ? localCurrentUser.outletId : state.activeOutletId;
+            const updatedUsers = Array.isArray(meta.users) ? meta.users : state.users;
 
             state = {
               ...state,
-              outlets: remoteState.outlets || state.outlets,
+              outlets: Array.isArray(meta.outlets) ? meta.outlets : state.outlets,
               users: updatedUsers,
-              catalog: remoteState.catalog || state.catalog,
-              customCategories: remoteState.customCategories || state.customCategories,
-              orders: incomingOrders,
-              cancelledOrders: Array.isArray(remoteState.cancelledOrders) ? remoteState.cancelledOrders : (state.cancelledOrders || []),
-              userPermissions: remoteState.userPermissions || state.userPermissions || {},
-              supplyBuyerOutlets: remoteState.supplyBuyerOutlets || state.supplyBuyerOutlets || {},
-              lastSubmittedOrderId: remoteState.lastSubmittedOrderId ?? state.lastSubmittedOrderId,
+              customCategories: Array.isArray(meta.customCategories) ? meta.customCategories : state.customCategories,
+              cancelledOrders: Array.isArray(meta.cancelledOrders) ? meta.cancelledOrders : state.cancelledOrders,
+              userPermissions: meta.userPermissions || state.userPermissions,
+              supplyBuyerOutlets: meta.supplyBuyerOutlets || state.supplyBuyerOutlets,
+              lastSubmittedOrderId: meta.lastSubmittedOrderId ?? state.lastSubmittedOrderId,
               activeOutletId: localOutletId,
-              adminDeptScope: remoteState.adminDeptScope || state.adminDeptScope,
-              currency: remoteState.currency || state.currency,
-              currentUser: syncedCurrentUser
+              adminDeptScope: meta.adminDeptScope || state.adminDeptScope,
+              currency: meta.currency || state.currency,
+              currentUser: localCurrentUser ? (updatedUsers.find(u => u.id === localCurrentUser.id) || localCurrentUser) : null
             };
             ensureAllUserPermissions();
-
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          currentUser: state.currentUser,
-          activeOutletId: state.activeOutletId,
-          supplyMarketOutletId: state.supplyMarketOutletId,
-          adminDeptScope: state.adminDeptScope,
-          theme: state.theme,
-          lang: state.lang,
-          currency: state.currency,
-          outlets: state.outlets,
-          users: state.users,
-          catalog: state.catalog,
-          customCategories: state.customCategories,
-          orders: state.orders,
-          cancelledOrders: state.cancelledOrders,
-          userPermissions: state.userPermissions,
-          supplyBuyerOutlets: state.supplyBuyerOutlets,
-          lastSubmittedOrderId: state.lastSubmittedOrderId
-          }));
-            } catch (e) {
-              console.warn("Storage sync warning:", e);
+            if (state.currentUser) {
+              syncShellAccessControls();
+              updateAdminNotificationBadges();
+              populateOutletDropdowns();
+              renderCurrentView();
             }
+          } finally {
+            isApplyingRemoteSync = false;
+          }
+        });
+
+        if (unsubscribeOrders) unsubscribeOrders();
+        unsubscribeOrders = firestoreDb.collection("cr_coffee_residence_orders").onSnapshot((qs) => {
+          if (pendingLocalWritesCount > 0) return;
+          qs.docChanges().forEach((ch) => {
+            if (ch.type === "removed") remoteOrdersMap.delete(ch.doc.id);
+            else remoteOrdersMap.set(ch.doc.id, ch.doc.data());
+          });
+          state.orders = Array.from(remoteOrdersMap.values());
+          if (state.currentUser && typeof renderCurrentView === "function") renderCurrentView();
+        });
+
+        if (unsubscribeCatalog) unsubscribeCatalog();
+        unsubscribeCatalog = firestoreDb.collection("cr_coffee_residence_catalog").onSnapshot((qs) => {
+          if (pendingLocalWritesCount > 0) return;
+          qs.docChanges().forEach((ch) => {
+            if (ch.type === "removed") remoteCatalogMap.delete(ch.doc.id);
+            else remoteCatalogMap.set(ch.doc.id, ch.doc.data());
+          });
+          if (remoteCatalogMap.size > 0) {
+            state.catalog = Array.from(remoteCatalogMap.values());
+            if (state.currentUser && typeof renderCurrentView === "function") renderCurrentView();
+          }
+        });
+      } catch (err) {
+        console.warn("Firestore init failed:", err);
+      }
+    }
 
             const fsBadge = document.getElementById("firestore-status-badge");
             if (fsBadge) fsBadge.textContent = "Connected to cr-daily (Live Sync Active)";
@@ -2028,63 +2020,98 @@
         console.warn("Firestore init failed:", err);
       }
     }
+    function splitIntoChunks(str, size = MEDIA_CHUNK_SIZE) {
+      const chunks = [];
+      for (let i = 0; i < str.length; i += size) chunks.push(str.slice(i, i + size));
+      return chunks;
+    }
 
-    function pushStateToCloud() {
-      if (!firestoreDb || isApplyingRemoteSync) return Promise.resolve();
-      let payload = JSON.stringify({
-        activeOutletId: state.activeOutletId,
-        adminDeptScope: state.adminDeptScope,
-        currency: state.currency,
-        outlets: state.outlets,
-        users: state.users,
-        catalog: state.catalog,
-        customCategories: state.customCategories,
-        orders: state.orders,
-        cancelledOrders: state.cancelledOrders,
-        userPermissions: state.userPermissions,
-        supplyBuyerOutlets: state.supplyBuyerOutlets,
-        lastSubmittedOrderId: state.lastSubmittedOrderId
-      });
+    async function saveHugeMediaToCloud(mediaId, dataUrl) {
+      if (!firestoreDb || !dataUrl || dataUrl.startsWith('http')) return mediaId;
+      const chunks = splitIntoChunks(dataUrl);
+      const mediaDocRef = firestoreDb.collection('cr_coffee_residence_media').doc(mediaId);
+      await mediaDocRef.set({ chunkCount: chunks.length, updatedAt: new Date().toISOString() }, { merge: true });
 
-      if (payload.length > 920000) {
-        const trimmedOrders = JSON.parse(JSON.stringify(state.orders));
-        for (let i = trimmedOrders.length - 1; i >= 0 && payload.length > 920000; i--) {
-          trimmedOrders[i].items.forEach(it => {
-            if (it.invoiceData) it.invoiceData = '';
-          });
-          payload = JSON.stringify({
-            activeOutletId: state.activeOutletId,
-            adminDeptScope: state.adminDeptScope,
-            currency: state.currency,
-            outlets: state.outlets,
-            users: state.users,
-            catalog: state.catalog,
-            customCategories: state.customCategories,
-            orders: trimmedOrders,
-            cancelledOrders: state.cancelledOrders,
-            userPermissions: state.userPermissions,
-            supplyBuyerOutlets: state.supplyBuyerOutlets,
-            lastSubmittedOrderId: state.lastSubmittedOrderId
-          });
-        }
+      for (let i = 0; i < chunks.length; i++) {
+        await mediaDocRef.collection('chunks').doc(String(i).padStart(4, '0')).set({ data: chunks[i] });
       }
+      mediaCache.set(mediaId, dataUrl);
+      return mediaId;
+    }
 
+    async function loadHugeMediaFromCloud(mediaId) {
+      if (!firestoreDb || !mediaId) return '';
+      if (mediaCache.has(mediaId)) return mediaCache.get(mediaId);
+
+      const snap = await firestoreDb.collection('cr_coffee_residence_media').doc(mediaId).get();
+      if (!snap.exists) return '';
+      const count = Number(snap.data()?.chunkCount) || 0;
+      const chunkSnaps = await firestoreDb.collection('cr_coffee_residence_media').doc(mediaId).collection('chunks').get();
+      const sorted = chunkSnaps.docs
+        .map(d => ({ id: d.id, data: d.data()?.data || '' }))
+        .sort((a, b) => a.id.localeCompare(b.id));
+      const full = sorted.slice(0, count || sorted.length).map(x => x.data).join('');
+      if (full) mediaCache.set(mediaId, full);
+      return full;
+    }
+    async function pushStateToCloud() {
+      if (!firestoreDb || isApplyingRemoteSync) return;
       pendingLocalWritesCount++;
       lastLocalWriteTimestamp = Date.now();
 
-      return firestoreDb.collection("cr_coffee_residence").doc("shared_state").set({
-        payload,
-        appVersion: APP_VERSION,
-        updatedAt: new Date().toISOString()
-      }, { merge: true })
-        .catch((err) => {
-          console.error("Firestore push failed:", err);
-          showToast("Cloud sync failed: " + (err.message || "check connection/rules"), "error");
-        })
-        .finally(() => {
-          pendingLocalWritesCount = Math.max(0, pendingLocalWritesCount - 1);
-          lastLocalWriteTimestamp = Date.now();
-        });
+      try {
+        await firestoreDb.collection("cr_coffee_residence").doc("shared_state").set({
+          activeOutletId: state.activeOutletId,
+          adminDeptScope: state.adminDeptScope,
+          currency: state.currency,
+          outlets: state.outlets,
+          users: state.users,
+          customCategories: state.customCategories,
+          cancelledOrders: state.cancelledOrders,
+          userPermissions: state.userPermissions,
+          supplyBuyerOutlets: state.supplyBuyerOutlets,
+          lastSubmittedOrderId: state.lastSubmittedOrderId,
+          appVersion: APP_VERSION,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        for (const order of state.orders) {
+          const cleanItems = [];
+          for (const it of (order.items || [])) {
+            let invoiceMediaId = it.invoiceMediaId || '';
+            if (it.invoiceData && it.invoiceData.startsWith('data:')) {
+              invoiceMediaId = `inv-${order.id}-${it.lineId}`;
+              await saveHugeMediaToCloud(invoiceMediaId, it.invoiceData);
+            }
+            const { invoiceData, ...rest } = it;
+            cleanItems.push({ ...rest, invoiceMediaId });
+          }
+          await firestoreDb.collection("cr_coffee_residence_orders").doc(order.id).set({
+            ...order,
+            items: cleanItems
+          }, { merge: true });
+        }
+
+        for (const item of state.catalog) {
+          let photoMediaId = item.photoMediaId || '';
+          if (item.photoUrl && item.photoUrl.startsWith('data:')) {
+            photoMediaId = `cat-${item.id}`;
+            await saveHugeMediaToCloud(photoMediaId, item.photoUrl);
+          }
+          const { photoUrl, ...rest } = item;
+          await firestoreDb.collection("cr_coffee_residence_catalog").doc(item.id).set({
+            ...rest,
+            photoMediaId,
+            photoUrl: item.photoUrl && item.photoUrl.startsWith('http') ? item.photoUrl : ''
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.error("Firestore push failed:", err);
+        showToast("Cloud sync failed: " + (err.message || "check connection/rules"), "error");
+      } finally {
+        pendingLocalWritesCount = Math.max(0, pendingLocalWritesCount - 1);
+        lastLocalWriteTimestamp = Date.now();
+      }
     }
 
     function forceManualCloudPush() {
@@ -2105,7 +2132,10 @@
           users: state.users,
           catalog: state.catalog,
           customCategories: state.customCategories,
-          orders: state.orders,
+          orders: state.orders.map(o => ({
+            ...o,
+            items: (o.items || []).map(({ invoiceData, ...it }) => it)
+          })),
           cancelledOrders: state.cancelledOrders,
           userPermissions: state.userPermissions,
           supplyBuyerOutlets: state.supplyBuyerOutlets,
@@ -4107,10 +4137,15 @@
       showToast(`Cleared & logged ${removed} pending items`);
     }
 
-    function openInvoiceModal(orderId, lineId) {
+    async function openInvoiceModal(orderId, lineId) {
       const order = state.orders.find(o => o.id === orderId);
       const line = order?.items.find(l => l.lineId === lineId);
-      if (!line || !line.invoiceData) return;
+      if (!line) return;
+
+      if (!line.invoiceData && line.invoiceMediaId) {
+        line.invoiceData = await loadHugeMediaFromCloud(line.invoiceMediaId);
+      }
+      if (!line.invoiceData) return;
 
       document.getElementById('invoice-modal-title').textContent = `${line.name} — Supplier Invoice`;
       document.getElementById('invoice-modal-meta').textContent = `${line.shopName} • ${order.date} • Net: ${formatMoney(line.totalPrice)}`;
