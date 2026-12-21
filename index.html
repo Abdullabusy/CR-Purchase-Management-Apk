@@ -611,7 +611,7 @@
           </div>
 
           <div id="submitted-orders-bar" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 space-y-2">
-            <div class="text-[11px] font-bold uppercase text-slate-400">Submitted Orders on Selected Date (Tap to Share Exact List)</div>
+            <div class="text-[11px] font-bold uppercase text-slate-400">Submitted Orders on Selected Date (Tap a Slot to Filter)</div>
             <div id="submitted-orders-chips" class="flex flex-wrap gap-2"></div>
           </div>
 
@@ -1508,6 +1508,17 @@ service cloud.firestore {
       return typeof url === 'string' && /^(https?:\/\/|data:image\/)/i.test(url);
     }
 
+    function getItemThumbHtml(catalogItem, sizeClass) {
+      sizeClass = sizeClass || 'w-[52px] h-[52px]';
+      if (!catalogItem) {
+        return `<div class="${sizeClass} rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[24px] shrink-0">🛒</div>`;
+      }
+      const safePhotoUrl = isSafeImageSrc(catalogItem.photoUrl) ? escapeHtmlAttr(catalogItem.photoUrl) : '';
+      return safePhotoUrl
+        ? `<img src="${safePhotoUrl}" alt="${escapeHtmlAttr(catalogItem.name)}" class="${sizeClass} rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs" />`
+        : `<div class="${sizeClass} rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[24px] shrink-0">${escapeHtmlText(catalogItem.emoji || '🛒')}</div>`;
+    }
+
     function estimateDataUrlBytes(dataUrl) {
       if (!dataUrl || typeof dataUrl !== 'string') return 0;
       const base64Idx = dataUrl.indexOf(',');
@@ -1927,8 +1938,6 @@ service cloud.firestore {
       state.supplyPages = { completed: 1, cancelled: 1 };
       saveState();
       renderSupplyFulfillment();
-      const targetDate = document.getElementById('supply-date-filter')?.value || todayISO();
-      recalculateSupplyTally(targetDate);
       const outletObj = state.outlets.find(o => o.id === outletId);
       if (outletObj) showToast(`Market outlet: ${outletObj.name}`);
     }
@@ -2006,6 +2015,14 @@ service cloud.firestore {
     let pendingLocalWritesCount = 0;
     let lastLocalWriteTimestamp = 0;
     const MEDIA_CHUNK_SIZE = 500000; // ~500 KB per Firestore doc (safely under 1 MiB)
+    const MAX_CANCELLED_ORDERS_LOG = 150; // caps the audit log kept inside shared_state so it can never balloon past Firestore's 1 MiB per-document limit
+    const FIRESTORE_DOC_SAFE_BYTES = 900000; // safety margin under the 1,048,576 byte hard limit for the shared_state doc
+
+    function trimCancelledOrdersLog() {
+      if (Array.isArray(state.cancelledOrders) && state.cancelledOrders.length > MAX_CANCELLED_ORDERS_LOG) {
+        state.cancelledOrders = state.cancelledOrders.slice(0, MAX_CANCELLED_ORDERS_LOG);
+      }
+    }
     const remoteOrdersMap = new Map();
     const remoteCatalogMap = new Map();
     const mediaCache = new Map();
@@ -2233,8 +2250,11 @@ service cloud.firestore {
       pendingLocalWritesCount++;
       lastLocalWriteTimestamp = Date.now();
 
+      // Keep the local audit log bounded before we even build the payload.
+      trimCancelledOrdersLog();
+
       try {
-        await firestoreDb.collection('cr_coffee_residence').doc('shared_state').set({
+        const sharedPayload = {
           activeOutletId: state.activeOutletId,
           adminDeptScope: state.adminDeptScope,
           currency: state.currency,
@@ -2247,7 +2267,23 @@ service cloud.firestore {
           lastSubmittedOrderId: state.lastSubmittedOrderId,
           appVersion: APP_VERSION,
           updatedAt: new Date().toISOString()
-        }, { merge: true });
+        };
+
+        // Self-heal: if the shared_state document is still too close to (or
+        // over) Firestore's 1,048,576-byte-per-document hard limit — almost
+        // always because cancelledOrders built up over time before this cap
+        // existed — keep shrinking that log (oldest entries first) until the
+        // payload safely fits, instead of letting every sync fail forever.
+        let estimatedBytes = new Blob([JSON.stringify(sharedPayload)]).size;
+        while (estimatedBytes > FIRESTORE_DOC_SAFE_BYTES && Array.isArray(sharedPayload.cancelledOrders) && sharedPayload.cancelledOrders.length > 10) {
+          sharedPayload.cancelledOrders = sharedPayload.cancelledOrders.slice(0, Math.ceil(sharedPayload.cancelledOrders.length / 2));
+          estimatedBytes = new Blob([JSON.stringify(sharedPayload)]).size;
+        }
+        if (sharedPayload.cancelledOrders.length !== state.cancelledOrders.length) {
+          state.cancelledOrders = sharedPayload.cancelledOrders;
+        }
+
+        await firestoreDb.collection('cr_coffee_residence').doc('shared_state').set(sharedPayload, { merge: true });
 
         for (const order of state.orders) {
           const cleanItems = [];
@@ -2467,6 +2503,29 @@ service cloud.firestore {
     });
 
     // -------------------------------------------------------------------------
+    // GLOBAL ERROR SAFETY NET
+    // Any error that used to fail silently (and could make buttons look
+    // "unresponsive" with no visible explanation) is now surfaced as a toast
+    // and logged to the console, so it's always diagnosable instead of
+    // silently freezing the UI.
+    // -------------------------------------------------------------------------
+    let lastGlobalErrorToastAt = 0;
+    function reportGlobalError(message, errorObj) {
+      console.error(message, errorObj);
+      const now = Date.now();
+      if (typeof showToast === 'function' && now - lastGlobalErrorToastAt > 4000) {
+        lastGlobalErrorToastAt = now;
+        try { showToast('Something went wrong. Check the browser console (F12) for details.', 'error'); } catch (_) { /* no-op */ }
+      }
+    }
+    window.addEventListener('error', (e) => {
+      reportGlobalError('Uncaught error:', e.error || e.message);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      reportGlobalError('Unhandled promise rejection:', e.reason);
+    });
+
+    // -------------------------------------------------------------------------
     // AUTHENTICATION & CREATE ACCOUNT
     // -------------------------------------------------------------------------
     function populateRegisterOutlets() {
@@ -2599,13 +2658,25 @@ service cloud.firestore {
     // DRAWER & PROFILE MODAL
     // -------------------------------------------------------------------------
     function openDrawer() {
-      document.getElementById('drawer-backdrop').classList.remove('hidden');
-      document.getElementById('left-drawer').classList.remove('-translate-x-full');
+      try {
+        const backdrop = document.getElementById('drawer-backdrop');
+        const drawer = document.getElementById('left-drawer');
+        if (backdrop) backdrop.classList.remove('hidden');
+        if (drawer) drawer.classList.remove('-translate-x-full');
+      } catch (err) {
+        console.error('openDrawer failed:', err);
+      }
     }
 
     function closeDrawer() {
-      document.getElementById('drawer-backdrop').classList.add('hidden');
-      document.getElementById('left-drawer').classList.add('-translate-x-full');
+      try {
+        const backdrop = document.getElementById('drawer-backdrop');
+        const drawer = document.getElementById('left-drawer');
+        if (backdrop) backdrop.classList.add('hidden');
+        if (drawer) drawer.classList.add('-translate-x-full');
+      } catch (err) {
+        console.error('closeDrawer failed:', err);
+      }
     }
 
     function openProfileModal() {
@@ -2884,41 +2955,62 @@ service cloud.firestore {
         return;
       }
       if (!fromPopState && window.history && window.history.pushState) {
-        if (view === 'dashboard') {
-          window.history.replaceState({ view: 'dashboard' }, '', '#dashboard');
-        } else if (state.activeView !== view) {
-          window.history.pushState({ view }, '', `#${view}`);
+        // Some environments (e.g. sandboxed preview iframes with a different
+        // origin/URL than the page, like about:srcdoc) throw a SecurityError
+        // on pushState/replaceState. That must never be allowed to abort
+        // navigation itself — it's just browser history bookkeeping.
+        try {
+          if (view === 'dashboard') {
+            window.history.replaceState({ view: 'dashboard' }, '', '#dashboard');
+          } else if (state.activeView !== view) {
+            window.history.pushState({ view }, '', `#${view}`);
+          }
+        } catch (err) {
+          console.warn('Browser history update skipped (likely a sandboxed preview environment):', err.message);
         }
       }
       state.activeView = view;
       closeDrawer();
-      ['dashboard', 'purchase', 'settings', 'catalog-manager', 'order-detail', 'payment-breakdown', 'admin', 'help'].forEach(v => {
-        const el = document.getElementById(`view-${v}`);
-        if (el) el.classList.toggle('hidden', v !== view);
-      });
+      try {
+        ['dashboard', 'purchase', 'settings', 'catalog-manager', 'order-detail', 'payment-breakdown', 'admin', 'help'].forEach(v => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.toggle('hidden', v !== view);
+        });
 
-      document.querySelectorAll('.drawer-nav-btn').forEach(btn => {
-        const navKey = btn.getAttribute('data-nav');
-        const active = navKey === view || (view === 'catalog-manager' && navKey === 'settings') || (view === 'order-detail' && navKey === 'dashboard');
-        btn.className = active
-          ? 'drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow transition'
-          : 'drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition';
-        if (btn.id === 'drawer-admin-btn' && !canAccessAdminPanel()) {
-          btn.classList.add('hidden');
-        }
-      });
+        document.querySelectorAll('.drawer-nav-btn').forEach(btn => {
+          const navKey = btn.getAttribute('data-nav');
+          const active = navKey === view || (view === 'catalog-manager' && navKey === 'settings') || (view === 'order-detail' && navKey === 'dashboard');
+          btn.className = active
+            ? 'drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow transition'
+            : 'drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition';
+          if (btn.id === 'drawer-admin-btn' && !canAccessAdminPanel()) {
+            btn.classList.add('hidden');
+          }
+        });
+      } catch (err) {
+        console.error('navigateTo view-toggle failed:', err);
+      }
 
       renderCurrentView();
     }
 
     function renderCurrentView() {
-      if (state.activeView === 'dashboard') renderDashboard();
-      if (state.activeView === 'purchase') renderPurchaseWorkspace();
-      if (state.activeView === 'settings') renderSettingsView();
-      if (state.activeView === 'catalog-manager') renderCatalogManagerView();
-      if (state.activeView === 'order-detail') renderOrderDetailPage();
-      if (state.activeView === 'payment-breakdown') renderPaymentBreakdownPage();
-      if (state.activeView === 'admin') renderAdminView();
+      // Each view render is isolated in its own try/catch: if one view's
+      // render throws (e.g. due to unexpected saved data), it logs the real
+      // error and shows a toast instead of leaving the whole app stuck /
+      // making every other button look unresponsive.
+      try {
+        if (state.activeView === 'dashboard') renderDashboard();
+        if (state.activeView === 'purchase') renderPurchaseWorkspace();
+        if (state.activeView === 'settings') renderSettingsView();
+        if (state.activeView === 'catalog-manager') renderCatalogManagerView();
+        if (state.activeView === 'order-detail') renderOrderDetailPage();
+        if (state.activeView === 'payment-breakdown') renderPaymentBreakdownPage();
+        if (state.activeView === 'admin') renderAdminView();
+      } catch (err) {
+        console.error(`renderCurrentView failed for view "${state.activeView}":`, err);
+        showToast('Something went wrong rendering this page — check the browser console for details.', 'error');
+      }
     }
 
     function handleGlobalSearch(q) {
@@ -3174,18 +3266,27 @@ service cloud.firestore {
       }
       state.purchaseSubTab = tab;
       const isCat = tab === 'catalog';
-      document.getElementById('purchase-catalog-panel').classList.toggle('hidden', !isCat);
-      document.getElementById('purchase-supply-panel').classList.toggle('hidden', isCat);
+      try {
+        document.getElementById('purchase-catalog-panel').classList.toggle('hidden', !isCat);
+        document.getElementById('purchase-supply-panel').classList.toggle('hidden', isCat);
 
-      document.getElementById('subtab-catalog').className = isCat
-        ? 'px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow flex items-center justify-center gap-1.5'
-        : 'px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5';
+        document.getElementById('subtab-catalog').className = isCat
+          ? 'px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow flex items-center justify-center gap-1.5'
+          : 'px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5';
 
-      document.getElementById('subtab-supply').className = !isCat
-        ? 'px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow flex items-center justify-center gap-1.5'
-        : 'px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5';
+        document.getElementById('subtab-supply').className = !isCat
+          ? 'px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow flex items-center justify-center gap-1.5'
+          : 'px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5';
+      } catch (err) {
+        console.error('switchPurchaseSubTab panel-toggle failed:', err);
+      }
 
-      renderPurchaseWorkspace();
+      try {
+        renderPurchaseWorkspace();
+      } catch (err) {
+        console.error('renderPurchaseWorkspace failed:', err);
+        showToast('Could not load this tab — check the browser console for details.', 'error');
+      }
     }
 
     function getScopedCatalogItems() {
@@ -3716,6 +3817,22 @@ service cloud.firestore {
       }
     }
 
+    // UI-only slot filter for the "Submitted Orders" chips — intentionally kept
+    // outside `state` so it is never written to localStorage/Firestore.
+    // Key: `${outletId}|${date}` -> an order id, or 'all'.
+    const supplySlotFilters = {};
+
+    function getSupplySlotKey(outletId, date) {
+      return `${outletId}|${date}`;
+    }
+
+    function selectAllSupplySlots() {
+      const targetOutletId = getSupplyMarketOutletId();
+      const targetDate = document.getElementById('supply-date-filter')?.value || todayISO();
+      supplySlotFilters[getSupplySlotKey(targetOutletId, targetDate)] = 'all';
+      renderSupplyFulfillment();
+    }
+
     function setSupplyPage(section, pageNum) {
       ensureSupplyPages();
       state.supplyPages[section] = Math.max(1, Number(pageNum) || 1);
@@ -3764,10 +3881,27 @@ service cloud.firestore {
       if (scopePill) scopePill.textContent = scope === 'All' ? 'Kitchen & Bar' : scope;
 
       const dayOrders = state.orders.filter(o => o.outletId === targetOutletId && o.date === targetDate);
+
+      const ordersBar = document.getElementById('submitted-orders-bar');
+      const chipsEl = document.getElementById('submitted-orders-chips');
+      const visibleDayOrders = dayOrders.filter(o => o.items.some(it => scope === 'All' || (it.department || o.department || 'Kitchen') === scope));
+
+      // Resolve the active slot filter for this outlet + date (defaults to
+      // 'all'); falls back to 'all' automatically if the previously selected
+      // order is no longer present (e.g. it was fully cancelled/bought away).
+      const slotKey = getSupplySlotKey(targetOutletId, targetDate);
+      let selectedSlot = supplySlotFilters[slotKey] || 'all';
+      if (selectedSlot !== 'all' && !visibleDayOrders.some(o => o.id === selectedSlot)) {
+        selectedSlot = 'all';
+        supplySlotFilters[slotKey] = 'all';
+      }
+      const selectedSlotOrder = selectedSlot === 'all' ? null : visibleDayOrders.find(o => o.id === selectedSlot);
+      const ordersForLines = selectedSlotOrder ? [selectedSlotOrder] : visibleDayOrders;
+
       const pendingLines = [];
       const completedLines = [];
 
-      dayOrders.forEach(order => {
+      ordersForLines.forEach(order => {
         order.items.forEach(it => {
           const itemDept = it.department || order.department || 'Kitchen';
           if (scope !== 'All' && itemDept !== scope) return;
@@ -3781,28 +3915,32 @@ service cloud.firestore {
       const dayCancelled = (state.cancelledOrders || []).filter(c => {
         if (c.outletId !== targetOutletId || c.date !== targetDate) return false;
         const itemDept = c.department || 'Kitchen';
-        return scope === 'All' || itemDept === scope;
+        if (!(scope === 'All' || itemDept === scope)) return false;
+        // When a specific slot is selected, only show that purchaser's cancelled
+        // items too (cancelled entries aren't linked back to an order id).
+        if (selectedSlotOrder) return c.purchaserName === selectedSlotOrder.purchaserName;
+        return true;
       });
 
       document.getElementById('supply-unbought-stat').textContent = `Not Bought: ${pendingLines.length}`;
       document.getElementById('supply-bought-stat').textContent = `Bought: ${completedLines.length}`;
 
-      const ordersBar = document.getElementById('submitted-orders-bar');
-      const chipsEl = document.getElementById('submitted-orders-chips');
-      const visibleDayOrders = dayOrders.filter(o => o.items.some(it => scope === 'All' || (it.department || o.department || 'Kitchen') === scope));
       if (visibleDayOrders.length > 0) {
         ordersBar.classList.remove('hidden');
-        chipsEl.innerHTML = visibleDayOrders.map((o, idx) => {
-          const isSelected = o.id === state.lastSubmittedOrderId;
+        const allChip = visibleDayOrders.length > 1 ? `
+          <button type="button" onclick="selectAllSupplySlots()" class="px-3 py-1.5 rounded-xl border text-[11px] font-bold transition ${selectedSlot === 'all' ? 'bg-[#0B192C] text-white border-[#0B192C] dark:bg-slate-300 dark:text-slate-950' : 'bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+            All Orders (${visibleDayOrders.length})
+          </button>
+        ` : '';
+        const slotChips = visibleDayOrders.map((o, idx) => {
+          const isSelected = o.id === selectedSlot;
           return `
-            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-bold ${isSelected ? 'bg-[#0B192C] text-white border-[#0B192C] dark:bg-slate-300 dark:text-slate-950' : 'bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">
-              <button type="button" onclick="selectOrderForSharing('${o.id}')" class="truncate">#${idx + 1} ${escapeHtmlText(o.purchaserName)} (${o.items.length})</button>
-              <button type="button" onclick="shareExactOrderWhatsApp('${o.id}')" title="Share via WhatsApp" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px]">WA</button>
-              <button type="button" onclick="shareExactOrderViber('${o.id}')" title="Share via Viber" class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[10px]">VB</button>
-              <button type="button" onclick="shareExactOrderPDF('${o.id}')" title="Export PDF" class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px]">PDF</button>
-            </div>
+            <button type="button" onclick="selectOrderForSharing('${o.id}')" title="Tap to show only this order's items" class="px-3 py-1.5 rounded-xl border text-[11px] font-bold truncate transition ${isSelected ? 'bg-[#0B192C] text-white border-[#0B192C] dark:bg-slate-300 dark:text-slate-950' : 'bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">
+              #${idx + 1} ${escapeHtmlText(o.purchaserName)} (${o.items.length})
+            </button>
           `;
         }).join('');
+        chipsEl.innerHTML = allChip + slotChips;
       } else {
         ordersBar.classList.add('hidden');
       }
@@ -3827,15 +3965,21 @@ service cloud.firestore {
           const bQty = Number(draft.boughtQty) || 0;
           const impliedUnit = bQty > 0 ? netVal / bQty : 0;
 
+          const catalogItem = state.catalog.find(ci => ci.id === line.itemId) || null;
+          const thumbHtml = getItemThumbHtml(catalogItem, 'w-14 h-14');
+
           if (!canEditSupply) {
             return `
-              <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <div class="font-bold text-slate-900 dark:text-white">${escapeHtmlText(line.name)}</div>
-                  <div class="text-[11px] text-slate-400">Req: ${line.reqQty} ${escapeHtmlText(line.reqUnit)} • ${escapeHtmlText(line.itemDept)} • By: ${escapeHtmlText(line.purchaserName)}</div>
+              <div class="p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${thumbHtml}
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-base text-slate-900 dark:text-white truncate">${escapeHtmlText(line.name)}</div>
+                    <div class="text-[11px] text-slate-400 truncate">Req: ${line.reqQty} ${escapeHtmlText(line.reqUnit)} • ${escapeHtmlText(line.itemDept)} • By: ${escapeHtmlText(line.purchaserName)}</div>
+                  </div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold text-[11px]">Pending Purchase</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold text-[11px] whitespace-nowrap">Pending Purchase</span>
                   ${canCancelOrder ? `<button type="button" onclick="confirmCancelPendingLine('${line.orderId}', '${line.lineId}')" class="px-2.5 py-1 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 font-bold text-[11px]">Cancel</button>` : ''}
                 </div>
               </div>
@@ -3845,56 +3989,64 @@ service cloud.firestore {
           const hasAttachedBill = Boolean(line.invoiceData || line.invoiceMediaId);
 
           return `
-            <div class="p-3.5 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtmlText(line.name)}</span>
-                  <span class="ml-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">Req: ${line.reqQty} ${escapeHtmlText(line.reqUnit)}</span>
+            <div class="p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${thumbHtml}
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white truncate">${escapeHtmlText(line.name)}</div>
+                    <div class="text-[11px] font-semibold text-slate-400 mt-0.5 truncate">${escapeHtmlText(line.itemDept)} • By: ${escapeHtmlText(line.purchaserName)}</div>
+                  </div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">${escapeHtmlText(line.itemDept)} • ${escapeHtmlText(line.purchaserName)}</span>
-                  ${canCancelOrder ? `<button type="button" onclick="confirmCancelPendingLine('${line.orderId}', '${line.lineId}')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 text-[10px] font-bold">Cancel</button>` : ''}
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold text-[11px] whitespace-nowrap">Req: ${line.reqQty} ${escapeHtmlText(line.reqUnit)}</span>
+                  ${canCancelOrder ? `<button type="button" onclick="confirmCancelPendingLine('${line.orderId}', '${line.lineId}')" class="px-2 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 text-[10px] font-bold">Cancel</button>` : ''}
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
-                <div class="col-span-2 sm:col-span-2">
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Shop Name</label>
-                  <input type="text" value="${escapeHtmlAttr(draft.shopName)}" oninput="updateSupplyEdit('${line.lineId}', 'shopName', this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Bought Qty</label>
-                  <input type="number" step="any" min="0" value="${draft.boughtQty}" oninput="updateSupplyEdit('${line.lineId}', 'boughtQty', this.value); updateNetPreview('${line.lineId}')" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Net Price</label>
-                  <input type="number" step="any" min="0" placeholder="0.00" value="${draft.totalPrice}" oninput="updateSupplyEdit('${line.lineId}', 'totalPrice', this.value); updateNetPreview('${line.lineId}')" class="w-full px-2.5 py-2 rounded-xl border border-emerald-500/60 bg-slate-50 dark:bg-slate-900 text-xs font-extrabold text-emerald-600 dark:text-emerald-400 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Payment</label>
-                  <select onchange="updateSupplyEdit('${line.lineId}', 'paymentMethod', this.value)" class="w-full px-2 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none">
-                    <option value="Cash" ${draft.paymentMethod === 'Cash' ? 'selected' : ''}>Cash</option>
-                    <option value="Transfer" ${draft.paymentMethod === 'Transfer' ? 'selected' : ''}>Transfer</option>
-                    <option value="Card" ${draft.paymentMethod === 'Card' ? 'selected' : ''}>Card</option>
-                  </select>
-                </div>
-
-                <div class="col-span-2 sm:col-span-1 flex items-center gap-1.5">
-                  <label class="flex-1 py-2 px-2 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-center text-[11px] font-bold cursor-pointer truncate" title="Attach Supplier Bill / Invoice (Max 1 MB)">
-                    <span>${hasAttachedBill ? 'Bill ✓' : '+ Bill'}</span>
-                    <input type="file" accept="image/*,application/pdf" onchange="attachSupplyInvoice(event, '${line.orderId}', '${line.lineId}')" class="hidden" />
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2">
+                  <label class="flex items-center gap-1 text-[10px] font-bold uppercase text-slate-400 mb-1">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    Shop
                   </label>
-                  <button type="button" onclick="submitBoughtLine('${line.orderId}', '${line.lineId}')" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shadow">Submit</button>
+                  <input type="text" value="${escapeHtmlAttr(draft.shopName)}" oninput="updateSupplyEdit('${line.lineId}', 'shopName', this.value)" class="w-full bg-transparent text-sm font-extrabold text-slate-900 dark:text-white outline-none truncate" />
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2">
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Qty</label>
+                  <input type="number" step="any" min="0" value="${draft.boughtQty}" oninput="updateSupplyEdit('${line.lineId}', 'boughtQty', this.value); updateNetPreview('${line.lineId}')" class="w-full bg-transparent text-lg font-extrabold text-slate-900 dark:text-white outline-none" />
+                </div>
+
+                <div class="rounded-2xl border border-emerald-500/50 bg-slate-50 dark:bg-slate-900 px-3 py-2">
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[10px] font-bold uppercase text-slate-400">Price</label>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[9px] font-extrabold">${escapeHtmlText(state.currency)}</span>
+                  </div>
+                  <input type="number" step="any" min="0" placeholder="0.00" value="${draft.totalPrice}" oninput="updateSupplyEdit('${line.lineId}', 'totalPrice', this.value); updateNetPreview('${line.lineId}')" class="w-full bg-transparent text-lg font-extrabold text-emerald-600 dark:text-emerald-400 outline-none" />
                 </div>
               </div>
 
-              <div class="flex items-center justify-between text-[11px] text-slate-500">
-                <span>Avg Unit Rate: <strong id="unit-rate-${line.lineId}" class="text-slate-700 dark:text-slate-200">${formatMoney(impliedUnit)} / ${escapeHtmlText(draft.boughtUnit)}</strong></span>
-                <span>Net Total: <strong id="net-total-${line.lineId}" class="text-emerald-600 dark:text-emerald-400 font-extrabold">${formatMoney(netVal)}</strong></span>
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="updateSupplyEdit('${line.lineId}', 'paymentMethod', this.value)" class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-bold outline-none">
+                  <option value="Cash" ${draft.paymentMethod === 'Cash' ? 'selected' : ''}>💵 Cash</option>
+                  <option value="Transfer" ${draft.paymentMethod === 'Transfer' ? 'selected' : ''}>🏦 Transfer</option>
+                  <option value="Card" ${draft.paymentMethod === 'Card' ? 'selected' : ''}>💳 Card</option>
+                </select>
+
+                <label class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-center text-xs font-bold cursor-pointer whitespace-nowrap" title="Attach Supplier Bill / Invoice (Max 1 MB)">
+                  <span>${hasAttachedBill ? 'Bill ✓' : '+ Bill'}</span>
+                  <input type="file" accept="image/*,application/pdf" onchange="attachSupplyInvoice(event, '${line.orderId}', '${line.lineId}')" class="hidden" />
+                </label>
+
+                <button type="button" onclick="submitBoughtLine('${line.orderId}', '${line.lineId}')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow whitespace-nowrap">Submit</button>
+
+                <div class="ml-auto text-right text-[11px] text-slate-500 leading-tight">
+                  <div>Avg: <strong id="unit-rate-${line.lineId}" class="text-slate-700 dark:text-slate-200">${formatMoney(impliedUnit)} / ${escapeHtmlText(draft.boughtUnit)}</strong></div>
+                  <div>Total: <strong id="net-total-${line.lineId}" class="text-emerald-600 dark:text-emerald-400 font-extrabold">${formatMoney(netVal)}</strong></div>
+                </div>
               </div>
+
             </div>
           `;
         }).join('');
@@ -4039,6 +4191,7 @@ service cloud.firestore {
         return { ...order, items: kept };
       }).filter(order => (order.items || []).length > 0);
 
+      trimCancelledOrdersLog();
       saveState();
       closeModal();
       renderPurchaseWorkspace();
@@ -4090,6 +4243,7 @@ service cloud.firestore {
       order.items.splice(lineIdx, 1);
       if (order.items.length === 0) state.orders.splice(orderIdx, 1);
       delete state.supplyEdits[lineId];
+      trimCancelledOrdersLog();
       saveState();
       closeModal();
       renderPurchaseWorkspace();
@@ -4225,10 +4379,21 @@ service cloud.firestore {
     // CLEAN SOCIAL SHARING (EXACT ORDER ONLY)
     // -------------------------------------------------------------------------
     function selectOrderForSharing(orderId) {
-      state.lastSubmittedOrderId = orderId;
-      saveState();
+      const targetOutletId = getSupplyMarketOutletId();
+      const targetDate = document.getElementById('supply-date-filter')?.value || todayISO();
+      const slotKey = getSupplySlotKey(targetOutletId, targetDate);
+      const alreadyActive = supplySlotFilters[slotKey] === orderId;
+
+      // Tapping the already-active slot toggles back to showing all orders;
+      // otherwise this slot becomes the only one shown on the page.
+      supplySlotFilters[slotKey] = alreadyActive ? 'all' : orderId;
+
+      if (!alreadyActive) {
+        state.lastSubmittedOrderId = orderId;
+        saveState();
+      }
       renderSupplyFulfillment();
-      showToast('Selected order for WhatsApp / Viber / PDF share');
+      showToast(alreadyActive ? 'Showing all submitted orders' : 'Showing only this order\u2019s items \u2014 tap again to view all');
     }
 
     function getOrderSharePayload(explicitOrderId) {
@@ -5178,21 +5343,35 @@ service cloud.firestore {
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      applyTheme();
-      applyLanguage();
-      populateRegisterOutlets();
-      initLiveFirestoreSync();
-
-      if (state.currentUser) {
-        const refreshed = state.users.find(u => u.id === state.currentUser.id && u.status === 'approved');
-        if (refreshed) {
-          state.currentUser = refreshed;
-          enterAppShell();
-        } else {
-          state.currentUser = null;
-          saveState();
+      const bootSteps = [
+        ['loadState', loadState],
+        ['applyTheme', applyTheme],
+        ['applyLanguage', applyLanguage],
+        ['populateRegisterOutlets', populateRegisterOutlets],
+        ['initLiveFirestoreSync', initLiveFirestoreSync]
+      ];
+      bootSteps.forEach(([label, fn]) => {
+        try {
+          fn();
+        } catch (err) {
+          console.error(`App bootstrap step "${label}" failed:`, err);
         }
+      });
+
+      try {
+        if (state.currentUser) {
+          const refreshed = state.users.find(u => u.id === state.currentUser.id && u.status === 'approved');
+          if (refreshed) {
+            state.currentUser = refreshed;
+            enterAppShell();
+          } else {
+            state.currentUser = null;
+            saveState();
+          }
+        }
+      } catch (err) {
+        console.error('App bootstrap (resume session) failed:', err);
+        reportGlobalError('Could not resume your session:', err);
       }
     });
 
