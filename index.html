@@ -356,7 +356,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800/90 text-slate-600 dark:text-slate-400 font-mono">v1.8.0</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800/90 text-slate-600 dark:text-slate-400 font-mono">v1.8.1</span>
         </div>
       </div>
     </aside>
@@ -533,6 +533,22 @@
               <span id="subtab-supply-label" data-i18n="tabSupplyMarket">Submitted Order List</span>
               <span id="pending-supply-pill" class="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold">0</span>
             </button>
+
+            <!-- WhatsApp, Viber & PDF Share Buttons (Super Admin, Admin & Purchaser ONLY) -->
+            <div id="top-social-share-actions" class="hidden items-center gap-1.5">
+              <button type="button" onclick="shareExactOrderWhatsApp()" class="px-3 py-2.5 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold shadow flex items-center gap-1.5 transition" title="Share Order via WhatsApp">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                <span class="hidden sm:inline">WhatsApp</span>
+              </button>
+              <button type="button" onclick="shareExactOrderViber()" class="px-3 py-2.5 rounded-2xl bg-[#7360F2] hover:bg-[#5f4ce0] text-white text-xs font-extrabold shadow flex items-center gap-1.5 transition" title="Share Order via Viber">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span class="hidden sm:inline">Viber</span>
+              </button>
+              <button type="button" onclick="shareExactOrderPDF()" class="px-3 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5 transition" title="Download Order PDF">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span class="hidden sm:inline">PDF</span>
+              </button>
+            </div>
 
             <div id="top-requisition-actions" class="flex items-center gap-1.5 ml-auto">
               <button type="button" onclick="resetDraftQuantities()" class="px-3 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-700 dark:border dark:border-slate-500 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold" data-i18n="btnClear">Clear</button>
@@ -1187,7 +1203,7 @@ service cloud.firestore {
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v1.8.0';
+    const APP_VERSION = 'v1.8.1';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
     const MAX_PHOTO_BYTES = 1024 * 1024; // 1 MB strict upload limit
@@ -1944,6 +1960,11 @@ service cloud.firestore {
         }
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         firestoreDb = firebase.firestore();
+        try {
+          firestoreDb.settings({ experimentalForceLongPolling: true, merge: true });
+        } catch (settingsErr) {
+          console.warn('Firestore settings warning:', settingsErr);
+        }
         firestoreDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
           console.warn('Firestore offline persistence:', err.code);
         });
@@ -1951,10 +1972,10 @@ service cloud.firestore {
         updateFirestoreBadge('Connected to cr-daily (Live Sync Active)');
         const docRef = firestoreDb.collection('cr_coffee_residence').doc('shared_state');
 
-        docRef.get().then((initialSnap) => {
+        docRef.get({ source: 'server' }).then((initialSnap) => {
           if (!initialSnap.exists) pushStateToCloud();
         }).catch(() => {
-          updateFirestoreBadge('cr-daily Offline / Check Firestore Rules', true);
+          updateFirestoreBadge('cr-daily Offline (Using Local Storage)', true);
         });
 
         if (unsubscribeShared) unsubscribeShared();
@@ -2905,6 +2926,95 @@ service cloud.firestore {
       return hasPermission('purchaseKitchen') || hasPermission('purchaseBar');
     }
 
+    function canShowSocialShareButtons() {
+      const r = state.currentUser?.role;
+      return r === 'Super Admin' || r === 'Admin' || r === 'Purchaser';
+    }
+
+    function getShareableOrderData() {
+      const targetOutletId = state.purchaseSubTab === 'supply' ? getSupplyMarketOutletId() : state.activeOutletId;
+      const outletObj = state.outlets.find(o => o.id === targetOutletId) || getActiveOutlet();
+      const outletName = outletObj ? outletObj.name : 'CR Coffee Residence';
+      const selectedDate = document.getElementById('supply-date-filter')?.value || todayISO();
+      const scope = getEffectiveDepartmentScope();
+      const items = [];
+
+      if (state.purchaseSubTab === 'catalog') {
+        Object.entries(state.draftQtys || {}).forEach(([itemId, qty]) => {
+          if (Number(qty) <= 0) return;
+          const item = state.catalog.find(c => c.id === itemId && (c.outletId || 'outlet-male') === targetOutletId);
+          if (!item) return;
+          const itemDept = item.department || 'Kitchen';
+          if (!canUserPurchaseDepartment(itemDept) || (scope !== 'All' && itemDept !== scope)) return;
+          items.push({ name: item.name, qty: Number(qty), unit: state.draftUnits[itemId] || item.defaultUnit, dept: itemDept });
+        });
+      }
+
+      if (items.length === 0) {
+        const ordersForDate = state.orders.filter(o => o.outletId === targetOutletId && o.date === selectedDate);
+        ordersForDate.forEach(order => {
+          (order.items || []).forEach(it => {
+            const itemDept = it.department || order.department || 'Kitchen';
+            if (scope !== 'All' && itemDept !== scope) return;
+            items.push({ name: it.name, qty: it.reqQty || it.boughtQty || 0, unit: it.reqUnit || it.boughtUnit || '', dept: itemDept, status: it.status });
+          });
+        });
+      }
+
+      return { outletName, selectedDate, items };
+    }
+
+    function buildShareOrderText() {
+      const { outletName, selectedDate, items } = getShareableOrderData();
+      if (!items.length) return '';
+      const lines = [
+        `*CR Coffee Residence — Purchase Order*`,
+        `Outlet: ${outletName}`,
+        `Date: ${selectedDate}`,
+        `--------------------------------`
+      ];
+      items.forEach((it, idx) => {
+        lines.push(`${idx + 1}. ${it.name} — ${it.qty} ${it.unit}${it.status === 'submitted' ? ' (Bought)' : ''}`);
+      });
+      lines.push(`--------------------------------`);
+      lines.push(`Total Items: ${items.length}`);
+      return lines.join('\n');
+    }
+
+    function shareExactOrderWhatsApp() {
+      if (!canShowSocialShareButtons()) return showToast('You do not have permission to share orders.', 'error');
+      const text = buildShareOrderText();
+      if (!text) return showToast('No items to share. Enter quantities or select a date with submitted orders.', 'error');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
+    function shareExactOrderViber() {
+      if (!canShowSocialShareButtons()) return showToast('You do not have permission to share orders.', 'error');
+      const text = buildShareOrderText();
+      if (!text) return showToast('No items to share. Enter quantities or select a date with submitted orders.', 'error');
+      window.open(`viber://forward?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
+    function shareExactOrderPDF() {
+      if (!canShowSocialShareButtons()) return showToast('You do not have permission to export order PDF.', 'error');
+      const { outletName, selectedDate, items } = getShareableOrderData();
+      if (!items.length) return showToast('No items to export. Enter quantities or select a date with submitted orders.', 'error');
+      if (!window.jspdf || !window.jspdf.jsPDF) return showToast('PDF library is still loading. Please try again.', 'error');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(15);
+      doc.text('CR Coffee Residence — Purchase Order', 14, 18);
+      doc.setFontSize(10);
+      doc.text(`Outlet: ${outletName}   |   Date: ${selectedDate}   |   Total Items: ${items.length}`, 14, 26);
+      const bodyRows = items.map((it, idx) => [String(idx + 1), it.name, it.dept || '', `${it.qty} ${it.unit}`, it.status === 'submitted' ? 'Bought' : 'Pending']);
+      if (typeof doc.autoTable === 'function') {
+        doc.autoTable({ startY: 32, head: [['#', 'Item Name', 'Dept', 'Qty', 'Status']], body: bodyRows });
+      }
+      const slug = outletName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      doc.save(`cr_order_${slug}_${selectedDate}.pdf`);
+      showToast('Order PDF downloaded');
+    }
+
     function switchPurchaseSubTab(tab) {
       if (tab === 'catalog' && !canUserPurchaseAny()) {
         showToast('Purchase Kitchen & Purchase Bar permissions are disabled for your account.', 'error');
@@ -2964,6 +3074,13 @@ service cloud.firestore {
         document.getElementById('purchase-supply-panel').classList.remove('hidden');
       }
       document.getElementById('top-requisition-actions')?.classList.toggle('hidden', !canCreatePurchaseOrder || state.purchaseSubTab !== 'catalog');
+
+      const socialWrap = document.getElementById('top-social-share-actions');
+      if (socialWrap) {
+        const showSocial = canShowSocialShareButtons();
+        socialWrap.classList.toggle('hidden', !showSocial);
+        socialWrap.classList.toggle('flex', showSocial);
+      }
 
       const catBadge = document.getElementById('catalog-outlet-badge');
       if (catBadge && getActiveOutlet()) catBadge.textContent = getActiveOutlet().name;
@@ -3935,7 +4052,8 @@ service cloud.firestore {
       const blob = new Blob([JSON.stringify({
         version: APP_VERSION, outlets: state.outlets, users: state.users,
         catalog: state.catalog, orders: state.orders, cancelledOrders: state.cancelledOrders,
-        customCategories: state.customCategories, userPermissions: state.userPermissions
+        customCategories: state.customCategories, userPermissions: state.userPermissions,
+        supplyBuyerOutlets: state.supplyBuyerOutlets
       }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -3958,11 +4076,13 @@ service cloud.firestore {
           if (Array.isArray(data.cancelledOrders)) state.cancelledOrders = data.cancelledOrders;
           if (Array.isArray(data.customCategories)) state.customCategories = data.customCategories;
           if (data.userPermissions) state.userPermissions = data.userPermissions;
+          if (data.supplyBuyerOutlets && typeof data.supplyBuyerOutlets === 'object') state.supplyBuyerOutlets = data.supplyBuyerOutlets;
           ensurePerOutletCatalogs();
+          ensureAllUserPermissions();
           saveState();
           populateOutletDropdowns();
           renderCurrentView();
-          showToast('Backup restored successfully');
+          showToast('JSON backup restored successfully');
         } catch {
           showToast('Invalid JSON backup file.', 'error');
         }
@@ -3971,7 +4091,8 @@ service cloud.firestore {
     }
 
     function confirmFactoryReset() {
-      openModal('Factory Reset Data', `<p class="text-red-600 font-bold">This will reset outlets, users, catalog, and orders back to defaults.</p>`, `
+      if (!isPrivilegedAdmin()) return;
+      openModal('Factory Reset Data', `<p>Are you sure you want to reset all local data to factory defaults? This cannot be undone.</p>`, `
         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Cancel</button>
         <button type="button" onclick="executeFactoryReset()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Reset Everything</button>
       `);
@@ -3979,47 +4100,129 @@ service cloud.firestore {
 
     function executeFactoryReset() {
       closeModal();
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PENDING_PURGE_FLAG);
       state.outlets = DEFAULT_OUTLETS;
       state.users = DEFAULT_USERS;
       state.catalog = buildDefaultCatalog();
       state.orders = buildSampleOrders();
       state.cancelledOrders = [];
-      state.activeOutletId = 'outlet-male';
+      state.customCategories = [];
+      state.userPermissions = {};
+      state.supplyBuyerOutlets = {};
+      ensureAllUserPermissions();
       saveState();
       populateOutletDropdowns();
       renderCurrentView();
-      showToast('System reset to defaults');
+      showToast('Data reset to factory defaults');
     }
 
-    // -------------------------------------------------------------------------
-    // ADMIN PANEL & USER PERMISSIONS MANAGER
-    // -------------------------------------------------------------------------
     function renderAdminView() {
-      const isSuper = state.currentUser?.role === 'Super Admin';
       const permCard = document.getElementById('super-admin-permissions-card');
-      if (permCard) permCard.classList.toggle('hidden', !isSuper);
-      if (isSuper) renderUserPermissionsManager();
-
+      if (permCard) {
+        permCard.classList.toggle('hidden', state.currentUser?.role !== 'Super Admin');
+      }
+      if (state.currentUser?.role === 'Super Admin') {
+        renderUserPermissionsManager();
+      }
       const tbody = document.getElementById('admin-users-tbody');
       if (!tbody) return;
       tbody.innerHTML = state.users.map(u => {
-        const outlet = state.outlets.find(o => o.id === u.outletId);
+        const outletName = state.outlets.find(o => o.id === u.outletId)?.name || '—';
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50">
-            <td class="px-3.5 py-3 font-bold text-slate-900 dark:text-white">${escapeHtmlText(u.name)}</td>
-            <td class="px-3.5 py-3">${escapeHtmlText(u.phone || '—')}</td>
-            <td class="px-3.5 py-3 font-mono">${escapeHtmlText(u.password)}</td>
-            <td class="px-3.5 py-3">${escapeHtmlText(outlet ? outlet.name : '—')}</td>
-            <td class="px-3.5 py-3">${escapeHtmlText(u.department || 'All')}</td>
-            <td class="px-3.5 py-3 font-semibold">${escapeHtmlText(u.role)}</td>
-            <td class="px-3.5 py-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'approved' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'}">${escapeHtmlText(u.status)}</span>
+            <td class="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">${escapeHtmlText(u.name)}</td>
+            <td class="px-3.5 py-2.5">${escapeHtmlText(u.phone || '—')}</td>
+            <td class="px-3.5 py-2.5 font-mono">${escapeHtmlText(u.password || '')}</td>
+            <td class="px-3.5 py-2.5">${escapeHtmlText(outletName)}</td>
+            <td class="px-3.5 py-2.5">${escapeHtmlText(u.department || 'All')}</td>
+            <td class="px-3.5 py-2.5 font-semibold">${escapeHtmlText(u.role)}</td>
+            <td class="px-3.5 py-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'approved' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}">${escapeHtmlText(u.status)}</span>
             </td>
-            <td class="px-3.5 py-3 text-right whitespace-nowrap space-x-1">
+            <td class="px-3.5 py-2.5 text-right space-x-1.5 whitespace-nowrap">
               ${u.status !== 'approved' ? `<button type="button" onclick="approveUser('${escapeHtmlAttr(u.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Approve</button>` : ''}
-              ${isSuper ? `<button type="button" onclick="selectPermissionUser('${escapeHtmlAttr(u.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-bold">Permissions</button>` : ''}
+              ${state.currentUser?.role === 'Super Admin' ? `<button type="button" onclick="selectPermissionUser('${escapeHtmlAttr(u.id)}'); document.getElementById('super-admin-permissions-card')?.scrollIntoView({ behavior: 'smooth' });" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-bold">Permissions</button>` : ''}
             </td>
           </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleSupplyBuyerMatrixDropdown() {
+      state.supplyBuyerMatrixDropdownOpen = !state.supplyBuyerMatrixDropdownOpen;
+      renderUserPermissionsManager();
+    }
+
+    function renderUserPermissionsManager() {
+      const q = state.permissionUserSearch || '';
+      const filtered = state.users.filter(u => !q || u.name.toLowerCase().includes(q));
+      const sel = document.getElementById('perm-user-select');
+      if (sel) {
+        sel.innerHTML = filtered.map(u => `<option value="${escapeHtmlAttr(u.id)}">${escapeHtmlText(u.name)} (${escapeHtmlText(u.role)})</option>`).join('');
+        if (!state.selectedPermissionUserId || !filtered.some(u => u.id === state.selectedPermissionUserId)) {
+          state.selectedPermissionUserId = filtered[0]?.id || null;
+        }
+        sel.value = state.selectedPermissionUserId || '';
+      }
+
+      const targetUser = state.users.find(u => u.id === state.selectedPermissionUserId);
+      const banner = document.getElementById('perm-selected-user-banner');
+      const grid = document.getElementById('user-permissions-grid');
+      if (!targetUser || !banner || !grid) return;
+
+      const perms = getUserEffectivePermissions(targetUser);
+      const isPrivTarget = targetUser.role === 'Super Admin' || targetUser.role === 'Admin';
+      const allOutlets = state.outlets || [];
+      const allowedOutletIds = getSupplyBuyerAllowedOutletIds(targetUser);
+
+      banner.innerHTML = `<div class="text-xs"><strong>${escapeHtmlText(targetUser.name)}</strong> • ${escapeHtmlText(targetUser.role)} • Dept: <strong>${escapeHtmlText(targetUser.department || 'All')}</strong></div>`;
+      grid.innerHTML = PERMISSION_DEFINITIONS.map(def => {
+        let extraHtml = '';
+        if (def.key === 'supplyBuying' && perms[def.key]) {
+          if (isPrivTarget) {
+            extraHtml = `<div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">✓ Full access to all ${allOutlets.length} outlets</div>`;
+          } else {
+            const isOpen = Boolean(state.supplyBuyerMatrixDropdownOpen);
+            extraHtml = `
+              <div class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <button type="button" onclick="event.preventDefault(); toggleSupplyBuyerMatrixDropdown();" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center justify-between hover:border-sky-500 transition">
+                  <span>Outlets (${allowedOutletIds.length} / ${allOutlets.length})</span>
+                  <span class="text-sky-600 dark:text-sky-400 flex items-center gap-1">${isOpen ? 'Hide' : 'Select'} <svg class="w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+                </button>
+                ${isOpen ? `
+                  <div class="p-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 space-y-1.5 max-h-48 overflow-y-auto">
+                    ${allOutlets.map(outlet => {
+                      const isPrimary = targetUser.outletId === outlet.id;
+                      const isChecked = isPrimary || allowedOutletIds.includes(outlet.id);
+                      return `
+                        <label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs cursor-pointer">
+                          <span class="flex items-center gap-2 min-w-0">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} ${isPrimary ? 'disabled' : ''} onchange="toggleSupplyBuyerOutletAccess('${escapeHtmlAttr(targetUser.id)}','${escapeHtmlAttr(outlet.id)}',this.checked)" class="w-3.5 h-3.5 accent-emerald-600 shrink-0" />
+                            <span class="truncate font-semibold text-slate-800 dark:text-slate-100">${escapeHtmlText(outlet.name)}</span>
+                          </span>
+                          ${isPrimary ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[9px] font-extrabold uppercase shrink-0">Primary</span>` : ''}
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex flex-col justify-between">
+            <label class="flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtmlText(def.label)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtmlText(def.description)}</div>
+              </div>
+              <input type="checkbox" ${perms[def.key] ? 'checked' : ''} onchange="toggleDraftUserPermission('${escapeHtmlAttr(targetUser.id)}','${escapeHtmlAttr(def.key)}',this.checked); if ('${def.key}' === 'supplyBuying') renderUserPermissionsManager();" class="w-4 h-4 accent-emerald-600 mt-0.5 shrink-0" />
+            </label>
+            ${extraHtml}
+          </div>
         `;
       }).join('');
     }
@@ -4042,36 +4245,6 @@ service cloud.firestore {
     function selectPermissionUser(userId) {
       state.selectedPermissionUserId = userId;
       renderUserPermissionsManager();
-    }
-
-    function renderUserPermissionsManager() {
-      const q = state.permissionUserSearch || '';
-      const filtered = state.users.filter(u => !q || u.name.toLowerCase().includes(q));
-      const sel = document.getElementById('perm-user-select');
-      if (sel) {
-        sel.innerHTML = filtered.map(u => `<option value="${escapeHtmlAttr(u.id)}">${escapeHtmlText(u.name)} (${escapeHtmlText(u.role)})</option>`).join('');
-        if (!state.selectedPermissionUserId || !filtered.some(u => u.id === state.selectedPermissionUserId)) {
-          state.selectedPermissionUserId = filtered[0]?.id || null;
-        }
-        sel.value = state.selectedPermissionUserId || '';
-      }
-
-      const targetUser = state.users.find(u => u.id === state.selectedPermissionUserId);
-      const banner = document.getElementById('perm-selected-user-banner');
-      const grid = document.getElementById('user-permissions-grid');
-      if (!targetUser || !banner || !grid) return;
-
-      const perms = getUserEffectivePermissions(targetUser);
-      banner.innerHTML = `<div class="text-xs"><strong>${escapeHtmlText(targetUser.name)}</strong> • ${escapeHtmlText(targetUser.role)} • Dept: <strong>${escapeHtmlText(targetUser.department || 'All')}</strong></div>`;
-      grid.innerHTML = PERMISSION_DEFINITIONS.map(def => `
-        <label class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-start justify-between gap-3 cursor-pointer">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtmlText(def.label)}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtmlText(def.description)}</div>
-          </div>
-          <input type="checkbox" ${perms[def.key] ? 'checked' : ''} onchange="toggleDraftUserPermission('${escapeHtmlAttr(targetUser.id)}','${escapeHtmlAttr(def.key)}',this.checked)" class="w-4 h-4 accent-emerald-600 mt-0.5 shrink-0" />
-        </label>
-      `).join('');
     }
 
     function toggleDraftUserPermission(userId, permKey, isChecked) {
