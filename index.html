@@ -68,15 +68,173 @@
     #left-drawer.drawer-enter {
       will-change: transform;
     }
-   /* ===== -1.5-SECOND SPLIT GROCERY BOX SPLASH SCREEN ===== */
-#grocery-splash {
+   /* ===== EMERALD EDITION 1.5s SPLASH SCREEN ===== */
+:root {
+  --emerald-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --emerald-drop: cubic-bezier(0.25, 0.9, 0.32, 1.12);
+  --emerald-exit: cubic-bezier(0.55, 0, 0.85, 0.25);
+}
+
+#emerald-splash {
   position: fixed;
   inset: 0;
   z-index: 99999;
   display: flex;
-  pointer-events: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6vh 1.25rem 5vh;
+  background: radial-gradient(ellipse 70% 52% at 50% 46%, #0e2e29 0%, #081a17 52%, #050d0c 100%);
   overflow: hidden;
-  font-family: inherit;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+#emerald-splash.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#emerald-splash.is-hidden {
+  display: none;
+}
+
+.emerald-splash-floor {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 34vh;
+  background:
+    radial-gradient(ellipse 58% 36% at 50% 24%, rgba(52, 245, 197, 0.14) 0%, rgba(14, 46, 41, 0.35) 38%, transparent 72%),
+    linear-gradient(180deg, rgba(16, 48, 42, 0.25) 0%, #071614 28%, #040b0a 100%);
+  border-top: 1px solid rgba(126, 252, 224, 0.08);
+  pointer-events: none;
+}
+
+.emerald-frosted-icon {
+  width: 78px;
+  height: 78px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(180, 220, 210, 0.08) 52%, rgba(20, 50, 45, 0.38) 100%);
+  border: 1.5px solid rgba(215, 245, 238, 0.42);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 22px;
+}
+
+.emerald-stage {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.emerald-orbital {
+  position: absolute;
+  inset: -12% -18%;
+  pointer-events: none;
+}
+
+.emerald-orbital.is-pulse {
+  animation: emeraldOrbitalPulse 0.34s var(--emerald-spring);
+}
+
+@keyframes emeraldOrbitalPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+.emerald-streaks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.emerald-streaks.is-active {
+  opacity: 1;
+}
+
+.emerald-streak {
+  position: absolute;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #34f5c5 45%, #7efce0 85%, transparent);
+}
+
+.emerald-streaks.is-active .emerald-streak {
+  animation: emeraldStreakShoot 0.45s var(--emerald-exit) forwards;
+}
+
+@keyframes emeraldStreakShoot {
+  0% { transform: translateX(-18vw) scaleX(0.3); opacity: 0; }
+  35% { opacity: 1; transform: translateX(0) scaleX(1.25); }
+  100% { transform: translateX(42vw) scaleX(1.6); opacity: 0; }
+}
+
+#emerald-cart-mover {
+  position: relative;
+  z-index: 3;
+  transform: translateX(0);
+}
+
+#emerald-cart-mover.is-exiting {
+  transition: transform 0.45s var(--emerald-exit);
+  transform: translateX(115vw) rotate(2.5deg);
+}
+
+#emerald-cart-bounce.do-bounce {
+  animation: emeraldCartDip 0.28s var(--emerald-spring);
+}
+
+@keyframes emeraldCartDip {
+  0% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(6px) scale(1.02, 0.97); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+.emerald-veg {
+  opacity: 0;
+  transform: translateY(-190px) rotate(-16deg) scale(0.86);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.emerald-veg.is-dropped {
+  opacity: 1;
+  transform: translateY(0) rotate(0deg) scale(1);
+  transition: transform 0.34s var(--emerald-drop), opacity 0.14s ease;
+}
+
+.emerald-progress-track {
+  width: 100%;
+  max-width: 260px;
+  height: 9px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(215, 245, 238, 0.24);
+  padding: 2px;
+}
+
+.emerald-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #16a37f 0%, #34f5c5 65%, #7efce0 100%);
+  box-shadow: 0 0 14px rgba(52, 245, 197, 0.8);
+  transition: width 0.18s var(--emerald-spring);
 }
 
 #grocery-splash .splash-half {
@@ -229,63 +387,63 @@
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-[#060C1A] dark:text-slate-100 transition-colors duration-200 min-h-screen antialiased">
   <body>
-  <!-- 2-Second Grocery Box Split Splash Screen -->
-  <div id="grocery-splash" aria-hidden="true">
-    <div class="splash-half splash-left"></div>
-    <div class="splash-half splash-right"></div>
-    <div class="splash-center">
-      <div class="splash-card">
-        <svg class="splash-svg" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Back box interior -->
-          <path d="M40 76L56 60H144L160 76V102H40V76Z" fill="#B8895A"/>
+  <!-- Emerald Edition 1.5s Splash Overlay -->
+  <div id="emerald-splash" aria-hidden="true">
+    <div class="emerald-splash-floor"></div>
 
-          <!-- Leafy greens -->
-          <g class="box-pack-item pack-greens">
-            <circle cx="88" cy="58" r="17" fill="#22C55E"/>
-            <circle cx="75" cy="64" r="13" fill="#16A34A"/>
-            <circle cx="102" cy="63" r="13" fill="#4ADE80"/>
-          </g>
+    <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div class="emerald-frosted-icon">CR</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#7efce0;">
+        CR Purchase &amp; Supply
+      </div>
+    </div>
 
-          <!-- Juice bottle -->
-          <g class="box-pack-item pack-juice">
-            <rect x="55" y="42" width="22" height="44" rx="7" fill="#E11D48"/>
-            <rect x="60" y="34" width="12" height="10" rx="3" fill="#334155"/>
-            <rect x="59" y="56" width="14" height="12" rx="3" fill="#FDA4AF" opacity="0.85"/>
-          </g>
-
-          <!-- Milk carton -->
-          <g class="box-pack-item pack-milk">
-            <polygon points="114,42 128,33 142,42 142,84 114,84" fill="#F8FAFC"/>
-            <polygon points="128,33 142,42 142,84 128,84" fill="#CBD5E1"/>
-            <rect x="118" y="54" width="16" height="8" rx="2" fill="#0284C7"/>
-          </g>
-
-          <!-- Bread loaf -->
-          <g class="box-pack-item pack-bread">
-            <path d="M138 56C138 45 152 40 164 46C174 51 176 64 170 78H138V56Z" fill="#F59E0B"/>
-            <path d="M148 53L154 62M158 51L164 60" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-
-          <!-- Oranges -->
-          <g class="box-pack-item pack-oranges">
-            <circle cx="96" cy="78" r="11" fill="#FB923C"/>
-            <circle cx="111" cy="80" r="10" fill="#F97316"/>
-            <path d="M96 67C98 63 102 63 104 66" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-
-          <!-- Open flaps -->
-          <polygon class="box-flap-left" points="26,74 62,74 54,88 18,84" fill="#F3D5AE"/>
-          <polygon class="box-flap-right" points="174,74 138,74 146,88 182,84" fill="#E6C092"/>
-
-          <!-- Front box body -->
-          <rect x="34" y="82" width="132" height="54" rx="10" fill="#E5BE90"/>
-          <rect x="34" y="82" width="132" height="11" rx="4" fill="#CFA16E"/>
-          <rect x="84" y="102" width="32" height="8" rx="4" fill="#9A6B3E" opacity="0.45"/>
+    <div class="emerald-stage">
+      <div id="emerald-orbital" class="emerald-orbital">
+        <svg viewBox="0 0 680 340" style="width:100%;height:100%;overflow:visible;" fill="none">
+          <ellipse cx="340" cy="186" rx="255" ry="52" transform="rotate(-7 340 186)" stroke="#34f5c5" stroke-opacity="0.65" stroke-width="3" />
+          <ellipse cx="336" cy="214" rx="206" ry="38" transform="rotate(6 336 214)" stroke="#7efce0" stroke-opacity="0.55" stroke-width="2.2" />
         </svg>
       </div>
-      <div class="splash-title">CR Coffee Residence</div>
-      <div class="splash-sub">Purchase &amp; Supply Sync</div>
-      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+
+      <div id="emerald-streaks" class="emerald-streaks">
+        <div class="emerald-streak" style="top:40%;left:8%;width:150px;"></div>
+        <div class="emerald-streak" style="top:56%;left:4%;width:200px;animation-delay:0.05s;"></div>
+        <div class="emerald-streak" style="top:72%;left:12%;width:165px;animation-delay:0.09s;"></div>
+      </div>
+
+      <div id="emerald-cart-mover">
+        <div id="emerald-cart-bounce">
+          <svg width="290" height="225" viewBox="0 0 320 260" fill="none" style="overflow:visible;">
+            <ellipse cx="164" cy="240" rx="102" ry="10" fill="#020706" fill-opacity="0.7" />
+            <g class="emerald-veg"><circle cx="144" cy="92" r="14" fill="#2b8236" /></g>
+            <g class="emerald-veg"><circle cx="176" cy="99" r="15" fill="#e63524" /></g>
+            <g class="emerald-veg"><polygon points="198,64 212,64 205,110" fill="#f2640c" /></g>
+            <g class="emerald-veg"><ellipse cx="159" cy="112" rx="16" ry="13" fill="#2ca143" /></g>
+            <g class="emerald-veg"><circle cx="196" cy="110" r="14" fill="#94398f" /></g>
+            <g class="emerald-veg"><ellipse cx="218" cy="112" rx="13" ry="10" fill="#f2c41d" /></g>
+            <path d="M126 170L106 208H218L226 168" stroke="#c7d8d5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M74 72L92 84L114 170" stroke="#c7d8d5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M62 66L82 78C86 80 89 74 85 70L65 58Z" fill="#d62317" />
+            <path d="M92 92L246 102L224 170H112L92 92Z" stroke="#e4efed" stroke-width="6" stroke-linejoin="round" />
+            <path d="M98 112H242M103 132H235M108 151H229" stroke="#b8c9c7" stroke-width="3" />
+            <circle cx="110" cy="224" r="13" fill="#131716" /><circle cx="110" cy="224" r="7" fill="#d62317" />
+            <circle cx="136" cy="224" r="13" fill="#131716" /><circle cx="136" cy="224" r="7" fill="#d62317" />
+            <circle cx="196" cy="224" r="13" fill="#131716" /><circle cx="196" cy="224" r="7" fill="#d62317" />
+            <circle cx="222" cy="224" r="13" fill="#131716" /><circle cx="222" cy="224" r="7" fill="#d62317" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div style="position:relative;z-index:2;width:100%;max-width:260px;display:flex;flex-direction:column;gap:8px;">
+      <div class="emerald-progress-track">
+        <div id="emerald-fill" class="emerald-progress-fill"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+        <span id="emerald-status" style="color:#7efce0;">Loading fresh supply…</span>
+        <span id="emerald-pct" style="color:#34f5c5;">0%</span>
+      </div>
     </div>
   </div>
   <!-- Toast Notification Container -->
@@ -4521,15 +4679,50 @@ service cloud.firestore {
         document.getElementById('app-shell').classList.add('hidden');
       }
     });
-    // Trigger 1.5-second split-door splash animation and clean up
-  (function initGrocerySplash() {
-    const splash = document.getElementById('grocery-splash');
+    // Emerald Edition 1.5s intro: pack produce (0-1050ms), exit right (1050-1500ms), dismiss
+  (function initEmeraldSplash() {
+    const splash = document.getElementById('emerald-splash');
     if (!splash) return;
-    window.setTimeout(() => {
-      splash.classList.add('split-open');
-      window.setTimeout(() => {
-        splash.remove();
-      }, 780);
+
+    const fill = document.getElementById('emerald-fill');
+    const pctEl = document.getElementById('emerald-pct');
+    const statusEl = document.getElementById('emerald-status');
+    const mover = document.getElementById('emerald-cart-mover');
+    const bounce = document.getElementById('emerald-cart-bounce');
+    const orbital = document.getElementById('emerald-orbital');
+    const streaks = document.getElementById('emerald-streaks');
+    const vegs = Array.from(splash.querySelectorAll('.emerald-veg'));
+
+    const dropAt = [90, 250, 410, 570, 730, 890];
+    const labels = ['Greens', 'Tomatoes', 'Carrots', 'Peppers', 'Onions', 'Ready'];
+
+    dropAt.forEach((ms, i) => {
+      setTimeout(() => {
+        if (vegs[i]) vegs[i].classList.add('is-dropped');
+        setTimeout(() => {
+          bounce?.classList.remove('do-bounce');
+          orbital?.classList.remove('is-pulse');
+          void splash.offsetWidth;
+          bounce?.classList.add('do-bounce');
+          orbital?.classList.add('is-pulse');
+        }, 140);
+        const pct = Math.round(((i + 1) / dropAt.length) * 85);
+        if (fill) fill.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (statusEl) statusEl.textContent = labels[i];
+      }, ms);
+    });
+
+    setTimeout(() => {
+      if (fill) fill.style.width = '100%';
+      if (pctEl) pctEl.textContent = '100%';
+      streaks?.classList.add('is-active');
+      mover?.classList.add('is-exiting');
+    }, 1050);
+
+    setTimeout(() => {
+      splash.classList.add('is-fading');
+      setTimeout(() => splash.classList.add('is-hidden'), 350);
     }, 1500);
   })();
     
