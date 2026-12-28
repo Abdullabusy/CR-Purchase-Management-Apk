@@ -1,5 +1,5 @@
 // Bump this on every deploy so old clients pick up the new app shell.
-const CACHE_NAME = 'cr-purchase-offline-v1.8.1';
+const CACHE_NAME = 'cr-purchase-offline-v1.9.3';
 const APP_SHELL = [
   './',
   './index.html',
