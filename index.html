@@ -805,7 +805,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800/90 text-slate-600 dark:text-slate-400 font-mono">v1.9.3</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800/90 text-slate-600 dark:text-slate-400 font-mono">v1.9.4</span>
         </div>
       </div>
     </aside>
@@ -1665,7 +1665,7 @@ service cloud.firestore {
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v1.9.3';
+    const APP_VERSION = 'v1.9.4';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
     const MAX_PHOTO_BYTES = 1024 * 1024; // 1 MB strict upload limit
@@ -2434,8 +2434,24 @@ service cloud.firestore {
         updateFirestoreBadge('Connected to cr-daily (Live Sync Active)');
         const docRef = firestoreDb.collection('cr_coffee_residence').doc('shared_state');
 
-        docRef.get({ source: 'server' }).then((initialSnap) => {
-          if (!initialSnap.exists) pushStateToCloud();
+        // Seed maps from already-loaded localStorage so refresh renders immediately
+        (state.orders || []).forEach(o => { if (o?.id) remoteOrdersMap.set(o.id, o); });
+        (state.catalog || []).forEach(c => { if (c?.id) remoteCatalogMap.set(c.id, c); });
+
+        let renderDebounceTimer = null;
+        const scheduleViewRender = () => {
+          clearTimeout(renderDebounceTimer);
+          renderDebounceTimer = setTimeout(() => {
+            if (state.currentUser && typeof renderCurrentView === 'function') renderCurrentView();
+          }, 120);
+        };
+
+        // Use cache/default first instead of blocking on a server-only get()
+        docRef.get().then((initialSnap) => {
+          if (!initialSnap.exists && navigator.onLine) {
+            markCloudDirty({ shared: true });
+            pushStateToCloud();
+          }
         }).catch(() => {
           updateFirestoreBadge('cr-daily Offline (Using Local Storage)', true);
         });
@@ -2496,9 +2512,11 @@ service cloud.firestore {
             if (ch.type === 'removed') remoteOrdersMap.delete(ch.doc.id);
             else remoteOrdersMap.set(ch.doc.id, ch.doc.data());
           });
-          state.orders = Array.from(remoteOrdersMap.values());
-          hydrateMediaForOrders();
-          if (state.currentUser && typeof renderCurrentView === 'function') renderCurrentView();
+          state.orders = Array.from(remoteOrdersMap.values()).sort((a, b) =>
+            String(b.id || '').localeCompare(String(a.id || ''))
+          );
+          hydrateMediaForOrders().then(scheduleViewRender);
+          scheduleViewRender();
         }, (err) => console.warn('Firestore orders listener error:', err));
 
         if (unsubscribeCatalog) unsubscribeCatalog();
@@ -2563,9 +2581,13 @@ service cloud.firestore {
       isHydratingCatalog = true;
       let updatedAny = false;
       try {
-        for (const item of pendingItems) {
-          const dataUrl = await loadHugeMediaFromCloud(item.photoMediaId);
-          if (dataUrl) { item.photoUrl = dataUrl; updatedAny = true; }
+        const concurrency = 6;
+        for (let i = 0; i < pendingItems.length; i += concurrency) {
+          const batch = pendingItems.slice(i, i + concurrency);
+          await Promise.all(batch.map(async (item) => {
+            const dataUrl = await loadHugeMediaFromCloud(item.photoMediaId);
+            if (dataUrl) { item.photoUrl = dataUrl; updatedAny = true; }
+          }));
         }
         if (updatedAny && state.currentUser) {
           if (state.activeView === 'purchase' && state.purchaseSubTab === 'catalog') renderCatalogGrid();
@@ -2682,7 +2704,18 @@ service cloud.firestore {
       document.body.removeChild(ta);
     }
 
-    function saveState() {
+    let cloudPushTimer = null;
+    const dirtyOrderIds = new Set();
+    const dirtyCatalogIds = new Set();
+    let dirtySharedMeta = false;
+
+    function markCloudDirty({ shared = false, orderIds = [], catalogIds = [] } = {}) {
+      if (shared) dirtySharedMeta = true;
+      orderIds.forEach(id => id && dirtyOrderIds.add(id));
+      catalogIds.forEach(id => id && dirtyCatalogIds.add(id));
+    }
+
+    function saveState(cloudOpts = { shared: true }) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           currentUser: state.currentUser,
@@ -2702,7 +2735,12 @@ service cloud.firestore {
           lastSubmittedOrderId: state.lastSubmittedOrderId
         }));
       } catch (e) { console.warn('Storage save warning:', e); }
-      return pushStateToCloud();
+
+      markCloudDirty(cloudOpts);
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushStateToCloud();
+      }, 400);
     }
 
     function formatMoney(mvrAmount) {
@@ -3113,8 +3151,7 @@ service cloud.firestore {
       const canPurchaseAny = hasPermission('purchaseKitchen') || hasPermission('purchaseBar');
       state.purchaseSubTab = (!canPurchaseAny && hasPermission('supplyBuying')) ? 'supply' : 'catalog';
 
-      try { renderCategoryPills(); renderCatalogGrid(); updateDraftSummaryBar(); } catch (err) { console.error(err); }
-      try { renderSupplyFulfillment(); } catch (err) { console.error(err); }
+      updateDraftSummaryBar();
       navigateTo('dashboard');
     }
 
