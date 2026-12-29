@@ -3683,11 +3683,13 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
                 <div class="font-extrabold text-lg sm:text-xl leading-tight text-slate-900 dark:text-white break-words">${escapeHtmlText(item.name)}</div>
                 <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">${escapeHtmlText(dept)} • ${escapeHtmlText(item.category)}</div>
               </div>
-              <div class="grid grid-cols-[42px_minmax(0,1fr)_42px_auto] items-center gap-2">
-                <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', -1)" class="h-11 rounded-2xl bg-slate-100 dark:bg-slate-700 dark:text-slate-100 dark:border dark:border-slate-500 font-bold text-lg disabled:opacity-40">-</button>
-                <input type="number" min="0" step="any" ${!canEditThisItem ? 'disabled' : ''} value="${qty}" oninput="setDraftQty('${item.id}', this.value)" class="w-full min-w-0 h-11 text-center px-2 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-extrabold outline-none disabled:opacity-50" />
-                <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', 1)" class="h-11 rounded-2xl bg-[#07182B] text-white dark:bg-slate-300 dark:text-slate-950 font-bold text-lg disabled:opacity-40">+</button>
-                <select ${!canEditThisItem ? 'disabled' : ''} onchange="setDraftUnit('${item.id}', this.value)" class="h-11 px-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold outline-none disabled:opacity-50">
+               <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-1.5 min-w-0">
+                  <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', -1)" class="w-10 h-10 shrink-0 rounded-2xl bg-slate-100 dark:bg-slate-700 dark:text-slate-100 dark:border dark:border-slate-500 font-bold text-lg disabled:opacity-40">-</button>
+                  <input type="number" min="0" step="any" ${!canEditThisItem ? 'disabled' : ''} value="${qty}" data-qty-input style="width:${Math.max(3, String(qty).length + 1.5)}ch;min-width:52px;max-width:110px;" oninput="syncQtyInputWidth(this); setDraftQty('${item.id}', this.value)" class="h-10 text-center px-2 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-extrabold outline-none disabled:opacity-50 transition-[width] duration-150" />
+                  <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', 1)" class="w-10 h-10 shrink-0 rounded-2xl bg-[#07182B] text-white dark:bg-slate-300 dark:text-slate-950 font-bold text-lg disabled:opacity-40">+</button>
+                </div>
+                <select ${!canEditThisItem ? 'disabled' : ''} onchange="setDraftUnit('${item.id}', this.value)" class="h-10 px-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold outline-none disabled:opacity-50 shrink-0">
                   ${UNITS.map(u => `<option value="${u}" ${u === unit ? 'selected' : ''}>${u}</option>`).join('')}
                 </select>
               </div>
@@ -3701,12 +3703,18 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
       state.draftQtys[itemId] = Math.max(0, (Number(state.draftQtys[itemId]) || 0) + delta);
       renderCatalogGrid(); updateDraftSummaryBar();
     }
+    function syncQtyInputWidth(inputEl) {
+      if (!inputEl) return;
+      const len = String(inputEl.value ?? '').length;
+      inputEl.style.width = `${Math.max(3, len + 1.5)}ch`;
+    }
+
     function setDraftQty(itemId, val) {
-  const nextQty = Math.max(0, Number(val) || 0);
-  if (nextQty === 0) delete state.draftQtys[itemId];
-  else state.draftQtys[itemId] = nextQty;
-  updateDraftSummaryBar();
-}
+      const nextQty = Math.max(0, Number(val) || 0);
+      if (nextQty === 0) delete state.draftQtys[itemId];
+      else state.draftQtys[itemId] = nextQty;
+      updateDraftSummaryBar();
+    }
     function setDraftUnit(itemId, unit) { state.draftUnits[itemId] = unit; }
     function resetDraftQuantities() { state.draftQtys = {}; renderCatalogGrid(); updateDraftSummaryBar(); showToast('Quantities cleared'); }
 
