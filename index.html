@@ -475,7 +475,151 @@
   opacity: 0.85;
   cursor: pointer;
   margin-left: 4px;
+  
 }
+    .cr-product-card {
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      border-radius: 24px;
+      background: #ffffff;
+      border: 1.5px solid #e6edf3;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }
+    .cr-product-card.is-selected {
+      border-color: #22b573;
+      box-shadow: 0 0 0 2px rgba(34, 181, 115, 0.14), 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+    .dark .cr-product-card {
+      background: #0F172A;
+      border-color: #1e293b;
+      box-shadow: none;
+    }
+    .dark .cr-product-card.is-selected {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+
+    .cr-photo-frame {
+      width: 132px;
+      min-height: 164px;
+      flex: 0 0 132px;
+      align-self: stretch;
+      background: #ffffff;
+      border-right: 1px solid #eef2f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    @media (min-width: 400px) {
+      .cr-photo-frame {
+        width: 146px;
+        flex-basis: 146px;
+      }
+    }
+    .dark .cr-photo-frame {
+      background: #0b1324;
+      border-right-color: #1e293b;
+    }
+    .cr-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .cr-card-body {
+      flex: 1 1 0%;
+      min-width: 0;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cr-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .cr-btn-minus,
+    .cr-btn-plus {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border-radius: 9999px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cr-btn-minus {
+      background: #eef3f8;
+      color: #07182B;
+    }
+    .dark .cr-btn-minus {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .cr-btn-plus {
+      background: #07182B;
+      color: #ffffff;
+    }
+    .dark .cr-btn-plus {
+      background: #cbd5e1;
+      color: #020617;
+    }
+
+    .cr-qty-pill {
+      flex: 1 1 56px;
+      min-width: 54px;
+      max-width: 86px;
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #07182B;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+    .dark .cr-qty-pill {
+      background: #0b1324;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    .cr-unit-pill {
+      flex: 0 0 auto;
+      min-width: 68px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #07182B;
+      font-size: 14px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+    }
+    .dark .cr-unit-pill {
+      background: #0b1324;
+      border-color: #334155;
+      color: #f8fafc;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-[#060C1A] dark:text-slate-100 transition-colors duration-200 min-h-screen antialiased">
@@ -1964,7 +2108,7 @@ service cloud.firestore {
     }
 
     function getItemThumbHtml(catalogItem, sizeClass) {
-      sizeClass = sizeClass || 'w-[52px] h-[52px]';
+      sizeClass = sizeClass || 'w-16 h-16';
       if (!catalogItem) {
         return `<div class="${sizeClass} rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[24px] shrink-0">🛒</div>`;
       }
@@ -3673,23 +3817,36 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
           ? `<img src="${safePhotoUrl}" alt="${escapeHtmlAttr(item.name)}" class="w-full h-full object-cover" />`
           : `<div class="w-full h-full flex items-center justify-center text-4xl sm:text-5xl">${escapeHtmlText(item.emoji)}</div>`;
 
-        return `
-          <div class="p-3.5 sm:p-4 rounded-3xl bg-white dark:bg-[#0F172A] border ${hasQty ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex items-stretch gap-3.5 sm:gap-4">
-            <div class="w-28 sm:w-32 min-h-[124px] sm:min-h-[136px] rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 overflow-hidden shrink-0">
+         return `
+          <div class="cr-product-card ${hasQty ? 'is-selected' : ''}">
+            <div class="cr-photo-frame">
               ${thumbHtml}
             </div>
-            <div class="min-w-0 flex-1 flex flex-col justify-between gap-3 py-0.5">
+            <div class="cr-card-body">
               <div>
-                <div class="font-extrabold text-lg sm:text-xl leading-tight text-slate-900 dark:text-white break-words">${escapeHtmlText(item.name)}</div>
-                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">${escapeHtmlText(dept)} • ${escapeHtmlText(item.category)}</div>
+                <div class="font-extrabold text-[20px] sm:text-[22px] leading-tight text-[#07182B] dark:text-white break-words">${escapeHtmlText(item.name)}</div>
+                <div class="text-[13px] font-medium text-slate-500 dark:text-slate-400 mt-1 truncate">${escapeHtmlText(dept)} &bull; ${escapeHtmlText(item.category)}</div>
               </div>
-               <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex items-center gap-1.5 min-w-0">
-                  <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', -1)" class="w-10 h-10 shrink-0 rounded-2xl bg-slate-100 dark:bg-slate-700 dark:text-slate-100 dark:border dark:border-slate-500 font-bold text-lg disabled:opacity-40">-</button>
-                  <input type="number" min="0" step="any" ${!canEditThisItem ? 'disabled' : ''} value="${qty}" data-qty-input style="width:${Math.max(3, String(qty).length + 1.5)}ch;min-width:52px;max-width:110px;" oninput="syncQtyInputWidth(this); setDraftQty('${item.id}', this.value)" class="h-10 text-center px-2 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-extrabold outline-none disabled:opacity-50 transition-[width] duration-150" />
-                  <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', 1)" class="w-10 h-10 shrink-0 rounded-2xl bg-[#07182B] text-white dark:bg-slate-300 dark:text-slate-950 font-bold text-lg disabled:opacity-40">+</button>
-                </div>
-                <select ${!canEditThisItem ? 'disabled' : ''} onchange="setDraftUnit('${item.id}', this.value)" class="h-10 px-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold outline-none disabled:opacity-50 shrink-0">
+              <div class="cr-controls-row">
+                <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', -1)" class="cr-btn-minus disabled:opacity-40" aria-label="Decrease quantity">-</button>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  ${!canEditThisItem ? 'disabled' : ''}
+                  value="${qty}"
+                  inputmode="decimal"
+                  oninput="setDraftQty('${item.id}', this.value)"
+                  class="cr-qty-pill disabled:opacity-50"
+                  aria-label="Quantity for ${escapeHtmlAttr(item.name)}"
+                />
+                <button type="button" ${!canEditThisItem ? 'disabled' : ''} onclick="adjustDraftQty('${item.id}', 1)" class="cr-btn-plus disabled:opacity-40" aria-label="Increase quantity">+</button>
+                <select
+                  ${!canEditThisItem ? 'disabled' : ''}
+                  onchange="setDraftUnit('${item.id}', this.value)"
+                  class="cr-unit-pill disabled:opacity-50"
+                  aria-label="Unit for ${escapeHtmlAttr(item.name)}"
+                >
                   ${UNITS.map(u => `<option value="${u}" ${u === unit ? 'selected' : ''}>${u}</option>`).join('')}
                 </select>
               </div>
@@ -4025,7 +4182,7 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
             return `
               <div class="p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
                 <div class="flex items-center gap-3 min-w-0">
-                  ${getItemThumbHtml(catItem, 'w-11 h-11')}
+                  ${getItemThumbHtml(catItem, 'w-16 h-16')}
                   <div class="min-w-0">
                     <div class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${escapeHtmlText(line.name)}</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtmlText(line.itemDept)} • ${escapeHtmlText(line.category)} • Req: <strong>${escapeHtmlText(line.reqQty)} ${escapeHtmlText(line.reqUnit)}</strong></div>
@@ -4044,7 +4201,7 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
             <div class="p-3.5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  ${getItemThumbHtml(catItem, 'w-11 h-11')}
+                  ${getItemThumbHtml(catItem, 'w-16 h-16')}
                   <div class="min-w-0">
                     <div class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${escapeHtmlText(line.name)}</div>
                     <div class="text-[11px] text-slate-500">${escapeHtmlText(line.itemDept)} • Req: <strong>${escapeHtmlText(line.reqQty)} ${escapeHtmlText(line.reqUnit)}</strong></div>
@@ -4091,7 +4248,7 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
           return `
             <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-3 min-w-0">
-                ${getItemThumbHtml(catItem, 'w-11 h-11')}
+                ${getItemThumbHtml(catItem, 'w-16 h-16')}
                 <div class="min-w-0">
                   <div class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${escapeHtmlText(line.name)}</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtmlText(line.boughtQty)} ${escapeHtmlText(line.boughtUnit)} • ${escapeHtmlText(line.shopName || '—')} • <strong>${escapeHtmlText(line.paymentMethod || 'Cash')}</strong></div>
@@ -4494,7 +4651,7 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
       grid.innerHTML = items.map(item => `
         <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 space-y-2">
           <div class="flex items-center gap-2.5">
-            ${getItemThumbHtml(item, 'w-12 h-12')}
+            ${getItemThumbHtml(catItem, 'w-16 h-16')}
             <div class="flex-1 min-w-0 space-y-1">
               <input type="text" value="${escapeHtmlAttr(item.name)}" onchange="updateCatalogItemField('${escapeHtmlAttr(item.id)}','name',this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none" />
               <div class="text-[10px] text-slate-400 truncate">${escapeHtmlText(item.department || 'Kitchen')} • ${escapeHtmlText(item.category)}</div>
