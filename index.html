@@ -458,7 +458,24 @@
 .dark .cr-dept-track .dscope-btn.is-active {
   background: #cbd5e1;
   color: #020617;
-}  
+}
+
+.cr-date-pill {
+  min-height: 44px;
+  line-height: 1.2;
+  color-scheme: light;
+}
+.dark .cr-date-pill {
+  color-scheme: dark;
+}
+.cr-date-pill::-webkit-date-and-time-value {
+  text-align: left;
+}
+.cr-date-pill::-webkit-calendar-picker-indicator {
+  opacity: 0.85;
+  cursor: pointer;
+  margin-left: 4px;
+}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-[#060C1A] dark:text-slate-100 transition-colors duration-200 min-h-screen antialiased">
@@ -855,10 +872,10 @@
               <button type="button" onclick="setDashFilter('custom')" data-dfilter="custom" class="dash-filter-btn" data-i18n="filterCustom">Custom</button>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-            <div id="dash-custom-dates" class="hidden flex items-center gap-1.5 ml-auto">
-              <input type="date" id="dash-start-date" onchange="renderDashboard()" class="px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold" />
-              <span class="text-xs text-slate-400">to</span>
-              <input type="date" id="dash-end-date" onchange="renderDashboard()" class="px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold" />
+             <div id="dash-custom-dates" class="hidden w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:w-auto sm:ml-auto">
+              <input type="date" id="dash-start-date" onchange="renderDashboard()" aria-label="Start date" class="cr-date-pill w-full min-w-0 px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs font-semibold shadow-xs outline-none focus:ring-2 focus:ring-[#081a2b]/25 dark:focus:ring-slate-400/40" />
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 px-0.5 select-none shrink-0">to</span>
+              <input type="date" id="dash-end-date" onchange="renderDashboard()" aria-label="End date" class="cr-date-pill w-full min-w-0 px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs font-semibold shadow-xs outline-none focus:ring-2 focus:ring-[#081a2b]/25 dark:focus:ring-slate-400/40" />
             </div>
 
             <div id="dash-year-picker" class="hidden ml-auto">
