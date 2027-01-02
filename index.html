@@ -502,60 +502,41 @@
     }
 
     .cr-photo-frame {
-      width: 132px;
-      min-height: 164px;
-      flex: 0 0 132px;
-      align-self: stretch;
-      background: #ffffff;
-      border-right: 1px solid #eef2f6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    @media (min-width: 400px) {
-      .cr-photo-frame {
-        width: 146px;
-        flex-basis: 146px;
-      }
-    }
-    .dark .cr-photo-frame {
-      background: #0b1324;
-      border-right-color: #1e293b;
-    }
-    .cr-photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-    }
-
+  width: clamp(92px, 28vw, 146px);
+  min-height: 150px;
+  flex: 0 0 clamp(92px, 28vw, 146px);
+  align-self: stretch;
+  background: #ffffff;
+  border-right: 1px solid #eef2f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
     .cr-card-body {
-      flex: 1 1 0%;
-      min-width: 0;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
+  flex: 1 1 0%;
+  min-width: 0;
+  padding: clamp(10px, 3vw, 16px) clamp(8px, 2.5vw, 14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
 
     .cr-controls-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      min-width: 0;
-    }
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1.5vw, 8px);
+  width: 100%;
+  min-width: 0;
+}
 
-    .cr-btn-minus,
-    .cr-btn-plus {
-      width: 44px;
-      height: 44px;
-      flex: 0 0 44px;
-      border-radius: 9999px;
-      font-size: 20px;
+      .cr-btn-minus,
+      .cr-btn-plus {
+      width: clamp(32px, 9vw, 44px);
+      height: clamp(32px, 9vw, 44px);
+      flex: 0 0 clamp(32px, 9vw, 44px);
+      font-size: clamp(14px, 4vw, 20px);
       font-weight: 800;
       line-height: 1;
       display: inline-flex;
@@ -581,16 +562,16 @@
     }
 
     .cr-qty-pill {
-      flex: 1 1 56px;
-      min-width: 54px;
-      max-width: 86px;
-      height: 44px;
-      padding: 0 8px;
+      flex: 1 1 32px;
+      min-width: 34px;
+      max-width: 72px;
+      height: clamp(32px, 9vw, 44px);
+      padding: 0 clamp(2px, 1vw, 8px);
       border-radius: 9999px;
       border: 1.5px solid #e2e8f0;
       background: #ffffff;
       color: #07182B;
-      font-size: 16px;
+      font-size: clamp(12px, 3.5vw, 16px);
       font-weight: 800;
       text-align: center;
       outline: none;
@@ -603,14 +584,14 @@
 
     .cr-unit-pill {
       flex: 0 0 auto;
-      min-width: 68px;
-      height: 44px;
-      padding: 0 10px;
+      min-width: clamp(46px, 14vw, 68px);
+      height: clamp(32px, 9vw, 44px);
+      padding: 0 clamp(4px, 2vw, 10px);
       border-radius: 9999px;
       border: 1.5px solid #e2e8f0;
       background: #ffffff;
       color: #07182B;
-      font-size: 14px;
+      font-size: clamp(11px, 3vw, 14px);
       font-weight: 800;
       outline: none;
       cursor: pointer;
@@ -966,7 +947,7 @@
         </button>
         <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span>App Version</span>
-          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800/90 text-slate-600 dark:text-slate-400 font-mono">v1.9.4</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800/90 text-slate-600 dark:text-slate-400 font-mono">v2.0.1</span>
         </div>
       </div>
     </aside>
@@ -1826,7 +1807,7 @@ service cloud.firestore {
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const APP_VERSION = 'v1.9.4';
+    const APP_VERSION = 'v2.0.1';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
     const MAX_PHOTO_BYTES = 1024 * 1024; // 1 MB strict upload limit
@@ -2108,15 +2089,13 @@ service cloud.firestore {
     }
 
     function getItemThumbHtml(catalogItem, sizeClass) {
-      sizeClass = sizeClass || 'w-16 h-16';
-      if (!catalogItem) {
-        return `<div class="${sizeClass} rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[24px] shrink-0">🛒</div>`;
-      }
-      const safePhotoUrl = isSafeImageSrc(catalogItem.photoUrl) ? escapeHtmlAttr(catalogItem.photoUrl) : '';
-      return safePhotoUrl
-        ? `<img src="${safePhotoUrl}" alt="${escapeHtmlAttr(catalogItem.name)}" class="${sizeClass} rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs" />`
-        : `<div class="${sizeClass} rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[24px] shrink-0">${escapeHtmlText(catalogItem.emoji || '🛒')}</div>`;
-    }
+  sizeClass = sizeClass || 'w-16 h-16';
+  const fallback = `<div class="${sizeClass} rounded-xl bg-slate-100 dark:bg-slate-800 hidden items-center justify-center text-[24px] shrink-0">${escapeHtmlText(catalogItem?.emoji || '🛒')}</div>`;
+  if (!catalogItem) return fallback.replace('hidden', 'flex');
+  const safePhotoUrl = isSafeImageSrc(catalogItem.photoUrl) ? escapeHtmlAttr(catalogItem.photoUrl) : '';
+  if (!safePhotoUrl) return fallback.replace('hidden', 'flex');
+  return `<img src="${safePhotoUrl}" alt="${escapeHtmlAttr(catalogItem.name)}" class="${sizeClass} rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />${fallback}`;
+}
 
     function estimateDataUrlBytes(dataUrl) {
       if (!dataUrl || typeof dataUrl !== 'string') return 0;
@@ -3813,10 +3792,10 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
         const unit = state.draftUnits[item.id] || item.defaultUnit;
         const hasQty = Number(qty) > 0;
          const safePhotoUrl = isSafeImageSrc(item.photoUrl) ? escapeHtmlAttr(item.photoUrl) : '';
+        const fallbackHtml = `<div class="w-full h-full hidden items-center justify-center text-4xl sm:text-5xl">${escapeHtmlText(item.emoji || '🛒')}</div>`;
         const thumbHtml = safePhotoUrl
-          ? `<img src="${safePhotoUrl}" alt="${escapeHtmlAttr(item.name)}" class="w-full h-full object-cover" />`
-          : `<div class="w-full h-full flex items-center justify-center text-4xl sm:text-5xl">${escapeHtmlText(item.emoji)}</div>`;
-
+          ? `<img src="${safePhotoUrl}" alt="${escapeHtmlAttr(item.name)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />${fallbackHtml}`
+          : fallbackHtml;
          return `
           <div class="cr-product-card ${hasQty ? 'is-selected' : ''}">
             <div class="cr-photo-frame">
