@@ -4648,24 +4648,33 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
         return;
       }
 
-      grid.innerHTML = items.map(item => `
-        <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 space-y-2">
-          <div class="flex items-center gap-2.5">
-            ${getItemThumbHtml(catItem, 'w-16 h-16')}
-            <div class="flex-1 min-w-0 space-y-1">
-              <input type="text" value="${escapeHtmlAttr(item.name)}" onchange="updateCatalogItemField('${escapeHtmlAttr(item.id)}','name',this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none" />
-              <div class="text-[10px] text-slate-400 truncate">${escapeHtmlText(item.department || 'Kitchen')} • ${escapeHtmlText(item.category)}</div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-200 dark:border-slate-800">
-            <label class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] font-bold cursor-pointer">
-              Photo
-              <input type="file" accept="image/*" onchange="uploadCatalogItemPhoto(event,'${escapeHtmlAttr(item.id)}')" class="hidden" />
-            </label>
-            <button type="button" onclick="deleteCatalogItem('${escapeHtmlAttr(item.id)}')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 text-[11px] font-bold">Delete</button>
-          </div>
+      grid.innerHTML = items.map(item => {
+  const safePhotoUrl = isSafeImageSrc(item.photoUrl) ? escapeHtmlAttr(item.photoUrl) : '';
+  const thumbHtml = safePhotoUrl
+    ? `<img src="${safePhotoUrl}" alt="${escapeHtmlAttr(item.name)}" class="w-full h-full object-cover" />`
+    : `<div class="w-full h-full flex items-center justify-center text-4xl">${escapeHtmlText(item.emoji || '🛒')}</div>`;
+
+  return `
+    <div class="cr-product-card">
+      <div class="cr-photo-frame" style="min-height:140px;">
+        ${thumbHtml}
+      </div>
+      <div class="cr-card-body">
+        <div class="space-y-1">
+          <input type="text" value="${escapeHtmlAttr(item.name)}" onchange="updateCatalogItemField('${escapeHtmlAttr(item.id)}','name',this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-extrabold outline-none" />
+          <div class="text-[11px] text-slate-400 truncate">${escapeHtmlText(item.department || 'Kitchen')} &bull; ${escapeHtmlText(item.category)}</div>
         </div>
-      `).join('');
+        <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label class="px-2.5 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] font-bold cursor-pointer">
+            Photo
+            <input type="file" accept="image/*" onchange="uploadCatalogItemPhoto(event,'${escapeHtmlAttr(item.id)}')" class="hidden" />
+          </label>
+          <button type="button" onclick="deleteCatalogItem('${escapeHtmlAttr(item.id)}')" class="px-2.5 py-1.5 rounded-full bg-red-500/15 hover:bg-red-500/25 text-red-600 dark:text-red-400 text-[11px] font-bold">Delete</button>
+        </div>
+      </div>
+    </div>
+  `;
+}).join('');
     }
 
     function updateCatalogItemField(itemId, field, value) {
