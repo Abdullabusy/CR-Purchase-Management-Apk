@@ -532,17 +532,18 @@
 }
 
       .cr-btn-minus,
-      .cr-btn-plus {
-      width: clamp(32px, 9vw, 44px);
-      height: clamp(32px, 9vw, 44px);
-      flex: 0 0 clamp(32px, 9vw, 44px);
-      font-size: clamp(14px, 4vw, 20px);
-      font-weight: 800;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+.cr-btn-plus {
+  width: clamp(32px, 9vw, 44px);
+  height: clamp(32px, 9vw, 44px);
+  flex: 0 0 clamp(32px, 9vw, 44px);
+  border-radius: 9999px;
+  font-size: clamp(14px, 4vw, 20px);
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
     .cr-btn-minus {
       background: #eef3f8;
       color: #07182B;
@@ -1810,7 +1811,8 @@ service cloud.firestore {
     const APP_VERSION = 'v2.0.1';
     const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
     const PENDING_PURGE_FLAG = 'cr_pending_purged_all_outlets_v1';
-    const MAX_PHOTO_BYTES = 1024 * 1024; // 1 MB strict upload limit
+    const MAX_PHOTO_BYTES = 1024 * 1024;   // 1 MB hard safety ceiling (rejects huge/corrupt files)
+    const TARGET_PHOTO_BYTES = 50 * 1024;  // product photos are compressed down to ~30-50 KB before saving
 
     const DEFAULT_OUTLETS = [
       { id: 'outlet-male', name: 'CR Coffee Residence Male', location: 'Malé, Maldives' },
@@ -2122,38 +2124,80 @@ service cloud.firestore {
       });
     }
 
-    async function compressImageToLimit(file, maxBytes = MAX_PHOTO_BYTES, initialMaxDim = 800) {
-      if (!file) return { ok: false, error: 'No file selected.' };
-      if (!file.type || !file.type.startsWith('image/')) {
-        if (file.size > maxBytes) {
-          return { ok: false, error: `File "${file.name}" is ${(file.size / (1024 * 1024)).toFixed(2)} MB. Non-image files must be 1 MB or smaller.` };
-        }
-        const dataUrl = await readFileAsDataUrl(file);
-        return { ok: true, dataUrl, bytes: file.size };
-      }
+    function trimImageMargins(img) {
+  // Finds the bounding box of the actual product by scanning for a white/transparent border,
+  // so uploaded photos fill the card frame the way the Onion/Potato shots already do.
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  const probe = document.createElement('canvas');
+  probe.width = w; probe.height = h;
+  const pctx = probe.getContext('2d');
+  pctx.drawImage(img, 0, 0, w, h);
+  let data;
+  try { data = pctx.getImageData(0, 0, w, h).data; }
+  catch (e) { return { x: 0, y: 0, w, h }; } // unreadable canvas — skip trimming safely
 
-      const rawDataUrl = await readFileAsDataUrl(file);
-      const img = await loadImageElement(rawDataUrl);
-      let maxDim = initialMaxDim, quality = 0.82, resultDataUrl = rawDataUrl, resultBytes = estimateDataUrlBytes(rawDataUrl);
-
-      for (let attempt = 0; attempt < 12; attempt++) {
-        let w = img.width, h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = Math.max(1, Math.round((h * maxDim) / w)); w = maxDim; }
-          else { w = Math.max(1, Math.round((w * maxDim) / h)); h = maxDim; }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resultDataUrl = canvas.toDataURL('image/jpeg', quality);
-        resultBytes = estimateDataUrlBytes(resultDataUrl);
-        if (resultBytes <= maxBytes) return { ok: true, dataUrl: resultDataUrl, bytes: resultBytes };
-        if (quality > 0.42) quality = Number((quality - 0.12).toFixed(2));
-        else { maxDim = Math.max(240, Math.round(maxDim * 0.78)); quality = 0.65; }
-      }
-      if (resultBytes > maxBytes) return { ok: false, error: `Image could not be compressed under 1 MB (final size: ${(resultBytes / (1024 * 1024)).toFixed(2)} MB).` };
-      return { ok: true, dataUrl: resultDataUrl, bytes: resultBytes };
+  const isBackground = (r, g, b, a) => a < 12 || (r > 243 && g > 243 && b > 243);
+  const rowHasSubject = (y) => {
+    for (let x = 0; x < w; x += 2) {
+      const i = (y * w + x) * 4;
+      if (!isBackground(data[i], data[i + 1], data[i + 2], data[i + 3])) return true;
     }
+    return false;
+  };
+  const colHasSubject = (x) => {
+    for (let y = 0; y < h; y += 2) {
+      const i = (y * w + x) * 4;
+      if (!isBackground(data[i], data[i + 1], data[i + 2], data[i + 3])) return true;
+    }
+    return false;
+  };
+  let top = 0, bottom = h - 1, left = 0, right = w - 1;
+  while (top < bottom && !rowHasSubject(top)) top++;
+  while (bottom > top && !rowHasSubject(bottom)) bottom--;
+  while (left < right && !colHasSubject(left)) left++;
+  while (right > left && !colHasSubject(right)) right--;
+
+  const pad = Math.round(Math.max(w, h) * 0.04);
+  left = Math.max(0, left - pad); top = Math.max(0, top - pad);
+  right = Math.min(w - 1, right + pad); bottom = Math.min(h - 1, bottom + pad);
+  const cropW = right - left + 1, cropH = bottom - top + 1;
+  if (cropW < w * 0.3 || cropH < h * 0.3) return { x: 0, y: 0, w, h }; // found almost nothing — keep original
+  return { x: left, y: top, w: cropW, h: cropH };
+}
+    async function compressImageToLimit(file, maxBytes = TARGET_PHOTO_BYTES, initialMaxDim = 480) {
+  if (!file) return { ok: false, error: 'No file selected.' };
+  if (!file.type || !file.type.startsWith('image/')) {
+    if (file.size > MAX_PHOTO_BYTES) {
+      return { ok: false, error: `File "${file.name}" is ${(file.size / (1024 * 1024)).toFixed(2)} MB. Non-image files must be 1 MB or smaller.` };
+    }
+    const dataUrl = await readFileAsDataUrl(file);
+    return { ok: true, dataUrl, bytes: file.size };
+  }
+
+  const rawDataUrl = await readFileAsDataUrl(file);
+  const img = await loadImageElement(rawDataUrl);
+  const crop = trimImageMargins(img); // crop out white/transparent padding so the product fills the frame
+  let maxDim = initialMaxDim, quality = 0.78, resultDataUrl = rawDataUrl, resultBytes = estimateDataUrlBytes(rawDataUrl);
+
+  for (let attempt = 0; attempt < 14; attempt++) {
+    let w = crop.w, h = crop.h;
+    if (w > maxDim || h > maxDim) {
+      if (w > h) { h = Math.max(1, Math.round((h * maxDim) / w)); w = maxDim; }
+      else { w = Math.max(1, Math.round((w * maxDim) / h)); h = maxDim; }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h);
+    resultDataUrl = canvas.toDataURL('image/jpeg', quality);
+    resultBytes = estimateDataUrlBytes(resultDataUrl);
+    if (resultBytes <= maxBytes) return { ok: true, dataUrl: resultDataUrl, bytes: resultBytes };
+    if (quality > 0.35) quality = Number((quality - 0.08).toFixed(2));
+    else { maxDim = Math.max(160, Math.round(maxDim * 0.82)); quality = 0.6; }
+  }
+  if (resultBytes > MAX_PHOTO_BYTES) return { ok: false, error: `Image could not be compressed under 1 MB (final size: ${(resultBytes / (1024 * 1024)).toFixed(2)} MB).` };
+  return { ok: true, dataUrl: resultDataUrl, bytes: resultBytes }; // may land a little over 50 KB on busy photos, but always well under the 1 MB ceiling
+}
 
     function buildDefaultCatalogForOutlet(outletId) {
       const prefix = outletId === 'outlet-male' ? '' : `${outletId}-`;
@@ -4586,7 +4630,7 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
 
       let photoUrl = '';
       if (photoFile) {
-        const res = await compressImageToLimit(photoFile, MAX_PHOTO_BYTES, 600);
+        const res = await compressImageToLimit(photoFile, TARGET_PHOTO_BYTES, 480);
         if (!res.ok) return showToast(res.error, 'error');
         photoUrl = res.dataUrl;
       }
@@ -4667,7 +4711,7 @@ document.getElementById('subtab-supply').className  = !isCat ? activePill : idle
       if (!file) return;
       const item = state.catalog.find(c => c.id === itemId);
       if (!item) return;
-      const res = await compressImageToLimit(file, MAX_PHOTO_BYTES, 600);
+      const res = await compressImageToLimit(file, TARGET_PHOTO_BYTES, 480);
       if (!res.ok) return showToast(res.error, 'error');
       item.photoUrl = res.dataUrl;
       saveState();
